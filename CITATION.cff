@@ -1,0 +1,49 @@
+cff-version: 1.2.0
+message: "If you use these scripts or data, please cite the article and this archive."
+title: "Orcadian Basin well 12/13-1 astrochronology: R scripts, data and test outputs"
+type: software
+license: CC-BY-4.0
+repository-code: "https://github.com/stratigraphy/Orcadian_basin"
+authors:
+  - family-names: Arts
+    given-names: Michiel
+    affiliation: University of Liège
+    orcid: "https://orcid.org/0000-0003-3181-4608"
+  - family-names: Omar
+    given-names: Hamdi
+    affiliation: University of Liège
+    orcid: "https://orcid.org/0000-0001-8033-7401"
+  - family-names: Boukhalfa
+    given-names: Dhoha
+    affiliation: University of Liège
+  - family-names: Darimont
+    given-names: Laura
+    affiliation: University of Liège
+  - family-names: Huygh
+    given-names: Jarno J.C.
+    affiliation: University of Liège
+    orcid: "https://orcid.org/0000-0002-9171-7589"
+  - family-names: Maurice
+    given-names: Mélina
+    affiliation: University of Liège
+keywords:
+  - cyclostratigraphy
+  - astrochronology
+  - Middle Devonian
+  - Orcadian Basin
+preferred-citation:
+  type: article
+  title: "Astronomical pacing of the Middle Devonian Orcadian Lake: an astrochronology for well 12/13-1, Inner Moray Firth"
+  authors:
+    - family-names: Arts
+      given-names: Michiel
+    - family-names: Omar
+      given-names: Hamdi
+    - family-names: Boukhalfa
+      given-names: Dhoha
+    - family-names: Darimont
+      given-names: Laura
+    - family-names: Huygh
+      given-names: Jarno J.C.
+    - family-names: Maurice
+      given-names: Mélina

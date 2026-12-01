@@ -1,0 +1,16 @@
+{
+  "title": "Orcadian Basin well 12/13-1 astrochronology: R scripts, data and test outputs",
+  "upload_type": "software",
+  "description": "<p>R scripts, input data, precomputed test outputs and figures for Arts et al., <em>Astronomical pacing of the Middle Devonian Orcadian Lake: an astrochronology for well 12/13-1, Inner Moray Firth</em>. The scripts build the final 405-kyr ridge age model of the square-root uranium log of well 12/13-1, calibrate TimeOpt against red noise at every trial sedimentation rate, test the precession constant against the search window and red noise, compare nine age models, track the 405-kyr cycle in neighbouring well 11/25-2 ST1 and draw all figures of the article and its Supplementary material. The wireline logs come from the North Sea Transition Authority National Data Repository and are not redistributed. The 713-MB figure-object cache is archived as a separate Zenodo data record.</p>",
+  "creators": [
+    {"name": "Arts, Michiel", "affiliation": "University of Liège", "orcid": "0000-0003-3181-4608"},
+    {"name": "Omar, Hamdi", "affiliation": "University of Liège; Ghent University; George Mason University", "orcid": "0000-0001-8033-7401"},
+    {"name": "Boukhalfa, Dhoha", "affiliation": "University of Liège"},
+    {"name": "Darimont, Laura", "affiliation": "University of Liège"},
+    {"name": "Huygh, Jarno J.C.", "affiliation": "University of Liège", "orcid": "0000-0002-9171-7589"},
+    {"name": "Maurice, Mélina", "affiliation": "University of Liège"}
+  ],
+  "license": "cc-by-4.0",
+  "keywords": ["cyclostratigraphy", "astrochronology", "Middle Devonian", "Orcadian Basin", "lacustrine", "spectral gamma ray", "405-kyr eccentricity", "TimeOpt", "WaverideR", "Kačák Event", "Taghanic Crisis"],
+  "language": "eng"
+}

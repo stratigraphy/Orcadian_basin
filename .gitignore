@@ -1,0 +1,16 @@
+# NDR wireline logs are not redistributed (see data/raw/README.md)
+data/raw/*.las
+data/raw/*.LAS
+# figure-object cache: separate Zenodo data record (see data_large/README.md)
+data_large/*
+!data_large/README.md
+# reruns and bitmap copies that the scripts regenerate
+results/age_model/
+results/well_11-25-2/
+results/age_model_tests/age_model_tests_rerun.rds
+figures/*.tif
+# R session files
+.Rhistory
+.RData
+.Rproj.user/
+Rplots.pdf
