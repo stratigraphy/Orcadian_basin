@@ -225,7 +225,7 @@ if (file.exists(fig_cache)) {
     sm_rows[[j]] <- data.frame(id = id, label = lab_m[[id]], dur = o$duration, afb_marl = o$afb - o$marl,
         afb_orc = o$afb - o$orc, k = b$k, k_sd = b$sd, k_what = b$what, k_best = b$k_best, sd_best = b$sd_best,
         peaks = sum(r$significant), r2 = r$timeopt_r2env,
-        am405 = r$am[1], p405 = r$am_p[1], am100 = r$am[2], p100 = r$am_p[2],
+        am405 = r$am[1], am100 = r$am[2],
         t1 = r$verdicts[1], stringsAsFactors = FALSE)
   }
   sm <- do.call(rbind, sm_rows)

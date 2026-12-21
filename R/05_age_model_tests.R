@@ -1,6 +1,6 @@
 # Tests of the nine age models of well 12/13-1 (Supplementary Table 2) ####
 # Each age model tunes the square-root uranium record; WaverideR::test_tuned then returns the precession constant k
-# (19.5-23.5 kyr window), the significant astronomical peaks and the amplitude-modulation surrogate tests.
+# (19.5-23.5 kyr window), the significant astronomical peaks and the amplitude-modulation correlations.
 # Age models: the final power-following 405-kyr ridge (cons; data/12-13-1_age_model_final_full.csv), constant-rate
 # TimeOpt (T), both on the record from 2744.4 m, and the alternative models in
 # results/age_model_tests/alt_age_models_v6.rds, which were built and tested on the record from 2755.4 m.
@@ -51,7 +51,7 @@ run1 <- function(id, cps, URAN, URAN_alt, U_cons, tops_d) {
   age <- function(z) {
     approx(cp[, 1], cp[, 2], z, rule = 2)$y
   }
-  r <- tryCatch(WaverideR::test_tuned(ut, plot = FALSE, verbose = FALSE, constraints = NULL),
+  r <- tryCatch(WaverideR::test_tuned(ut, plot = FALSE, verbose = FALSE, n_surr = 0, constraints = NULL),
       error = function(e) {
         NULL
       })

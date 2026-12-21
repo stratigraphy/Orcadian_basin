@@ -375,8 +375,8 @@ tb_am <- data.frame(
     `AFB-Orc.` = r1d(sm$afb_orc),
     `k (19.5-23.5)` = sprintf("%.2f \u00b1 %.2f", sm$k, sm$k_sd),
     Peaks = paste0(sm$peaks, "/9"),
-    `AM 405` = sprintf("%.2f (p=%.2f)", sm$am405, sm$p405),
-    `AM 100` = sprintf("%.2f (p=%.2f)", sm$am100, sm$p100),
+    `AM 405` = sprintf("%.2f", sm$am405),
+    `AM 100` = sprintf("%.2f", sm$am100),
     check.names = FALSE
 )
 write.csv(tb_am, file.path(tab_dir, "TableS2_age_models.csv"), row.names = FALSE, fileEncoding = "UTF-8")
