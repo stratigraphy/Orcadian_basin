@@ -850,58 +850,64 @@ long_am_obl  <- taner(FU$obl_h,  flow = 1 / 1550, fhigh = 1 / 1000, roll = 10^10
 long_am_100  <- taner(FU$f100_h, flow = 1 / 3200, fhigh = 1 / 1900, roll = 10^10, xmax = 1 / 500, addmean = FALSE, genplot = FALSE, verbose = FALSE)
 long_am_405  <- taner(f405_env_h, flow = 1 / 3200, fhigh = 1 / 1900, roll = 10^10, xmax = 1 / 500, addmean = FALSE, genplot = FALSE, verbose = FALSE)
 
-make_figure("FigS06_long_cycles", 136, function() {
-  layout(matrix(1:3, 3), heights = c(0.54, 1.08, 1.2))
-  par(oma = c(2.6, 0, 0, 12.6))
+make_figure("FigS06_long_cycles", 205, function() {
+  layout(matrix(1:6, 6), heights = c(0.54, 1.0, 1.0, 1.0, 1.0, 1.12))
+  par(oma = c(2.6, 0, 0, 8.6))
   par(mar = c(0.25, 4.6, 1.4, 0.2))
   strat_panel(b_t, xl_t)
   zU <- zsc(FU$x[, 2])
-  s6_yl <- range(zU, na.rm = TRUE)
-  s6_yl <- s6_yl + c(-0.06, 0.06) * diff(s6_yl)
-  labs_l <- c("~1.2-Myr cycle (1.0-1.55 Myr)", "~2.4-Myr cycle (1.9-3.2 Myr)")
-  f_yls <- list(c(-0.28, 0.28), c(-0.22, 0.22))
-  for (i in 1:2) {
-    par(mar = c(if (i == 2) { 0.3 } else { 0.35 }, 4.6, 1.25, 0.2))
-    if (i == 1) {
-      ndc_top <- par("fig")[4]
-    }
-    plot(NA, xlim = xl_t, ylim = s6_yl, xaxs = "i", xaxt = if (i == 2) { "s" } else { "n" }, xlab = "", ylab = "")
-    bounds_v(b_t, col = "grey55")
-    lines(FU$x[, 1], zU, col = "grey45", lwd = 0.65)
-    mtext(c("A", "B")[i], side = 3, adj = 0, line = 0.2, font = 2, cex = 1.15)
-    mtext(labs_l[i], side = 3, adj = 0, line = 0.2, at = xl_t[1] + strwidth("A  ", font = 2, cex = 1.15), font = 2, cex = 0.98)
-    par(new = TRUE)
-    plot(NA, xlim = xl_t, ylim = f_yls[[i]], xaxs = "i", axes = FALSE, xlab = "", ylab = "")
-    abline(h = 0, col = "grey80", lty = 3, lwd = 0.6)
-    lines(long_f[[i]][, 1], long_f[[i]][, 2] / sd_U, col = "grey15", lwd = 1.8)
-    if (i == 1) {
-      lines(long_am_obl[, 1], long_am_obl[, 2] / sd_U, col = cc[["obl"]], lwd = 1.7, lty = 2)
-      axis(4, at = c(-0.2, -0.1, 0, 0.1, 0.2), col.axis = "grey15")
-      leg_txt <- c(expression(sqrt(U) ~ "(left axis)"), "from" ~ sqrt(U), "from obliquity env.")
-      leg_col <- c("grey45", "grey15", cc[["obl"]])
-      leg_lwd <- c(0.9, 1.8, 1.7)
-      leg_lty <- c(1, 1, 2)
-    } else {
-      lines(long_am_100[, 1], long_am_100[, 2] / sd_U, col = cc[["e100"]], lwd = 1.7, lty = 2)
-      lines(long_am_405[, 1], long_am_405[, 2] / sd_U, col = cc[["e405"]], lwd = 1.7, lty = 3)
-      axis(4, at = c(-0.2, -0.1, 0, 0.1, 0.2), col.axis = "grey15")
-      leg_txt <- c(expression(sqrt(U) ~ "(left axis)"), "from" ~ sqrt(U), "from ~100-kyr env.", "from 405-kyr env.")
-      leg_col <- c("grey45", "grey15", cc[["e100"]], cc[["e405"]])
-      leg_lwd <- c(0.9, 1.8, 1.7, 1.7)
-      leg_lty <- c(1, 1, 2, 3)
-    }
+  yl_u <- range(zU, na.rm = TRUE)
+  yl_u <- yl_u + c(-0.06, 0.06) * diff(yl_u)
+  yl_car <- range(c(FU$obl[, 2], FU$obl_h[, 2], FU$f100[, 2], FU$f100_h[, 2], FU$f405[, 2], f405_env_h[, 2]) / sd_U,
+      na.rm = TRUE)
+  yl_car <- yl_car + c(-0.08, 0.08) * diff(yl_car)
+  side_leg <- function(labs, cols, lwds, ltys = 1) {
     u <- par("usr")
-    x_in <- grconvertX(u[2], "user", "inches")
-    x_leg <- grconvertX(x_in + 0.56, "inches", "user")
-    legend(x_leg, mean(u[3:4]), yjust = 0.5, legend = leg_txt, col = leg_col, lwd = leg_lwd, lty = leg_lty,
-        bty = "n", xpd = NA, seg.len = 1.5, x.intersp = 0.5, y.intersp = 1.3, cex = 0.9)
+    legend(u[2] + 0.012 * diff(u[1:2]), mean(u[3:4]), yjust = 0.5, legend = labs, col = cols, lwd = lwds, lty = ltys,
+        bty = "n", xpd = NA, seg.len = 1.4, x.intersp = 0.5, y.intersp = 1.25, cex = 0.88)
   }
+  pnl_s6 <- function(L, ttl, yl, last = FALSE) {
+    par(mar = c(if (last) { 0.3 } else { 0.35 }, 4.6, 1.2, 0.2))
+    plot(NA, xlim = xl_t, ylim = yl, xaxs = "i", xaxt = if (last) { "s" } else { "n" }, xlab = "", ylab = "")
+    bounds_v(b_t, col = "grey55")
+    mtext(L, side = 3, adj = 0, line = 0.2, font = 2, cex = 1.15)
+    mtext(ttl, side = 3, adj = 0, line = 0.2, at = xl_t[1] + strwidth("A  ", font = 2, cex = 1.15), font = 2, cex = 0.96)
+  }
+  # A: direct ~1.2-Myr filter of sqrt(U)
+  pnl_s6("A", "~1.2-Myr cycle from \u221aU (1.0-1.55 Myr)", yl_u)
+  ndc_top <- par("fig")[4]
+  lines(FU$x[, 1], zU, col = "grey42", lwd = 0.65)
+  lines(long_f[[1]][, 1], long_f[[1]][, 2] / sd_U, col = "black", lwd = 1.8)
+  side_leg(c(expression(sqrt(U)), "~1.2-Myr filter"), c("grey42", "black"), c(0.9, 1.8))
+  # B: obliquity, its Hilbert envelope and the ~1.2-Myr cycle extracted from that envelope (all unrescaled, in sigma of sqrt(U))
+  pnl_s6("B", "Obliquity, Hilbert envelope and ~1.2-Myr AM (1.0-1.55 Myr)", yl_car)
+  lines(FU$obl[, 1], FU$obl[, 2] / sd_U, col = adjustcolor(cc[["obl"]], 0.55), lwd = 0.5)
+  lines(FU$obl_h[, 1], FU$obl_h[, 2] / sd_U, col = "grey30", lwd = 0.9)
+  lines(long_am_obl[, 1], mean(FU$obl_h[, 2] / sd_U) + long_am_obl[, 2] / sd_U, col = cc[["obl"]], lwd = 1.9)
+  side_leg(c("obliquity", "Hilbert env.", "~1.2-Myr AM"),
+      c(adjustcolor(cc[["obl"]], 0.7), "grey30", cc[["obl"]]), c(0.8, 0.9, 1.9))
+  # C: direct ~2.4-Myr filter of sqrt(U)
+  pnl_s6("C", "~2.4-Myr cycle from \u221aU (1.9-3.2 Myr)", yl_u)
+  lines(FU$x[, 1], zU, col = "grey42", lwd = 0.65)
+  lines(long_f[[2]][, 1], long_f[[2]][, 2] / sd_U, col = "black", lwd = 1.8)
+  side_leg(c(expression(sqrt(U)), "~2.4-Myr filter"), c("grey42", "black"), c(0.9, 1.8))
+  # D: ~100-kyr eccentricity, its Hilbert envelope and the ~2.4-Myr cycle extracted from that envelope
+  pnl_s6("D", "~100-kyr eccentricity, Hilbert envelope and ~2.4-Myr AM (1.9-3.2 Myr)", yl_car)
+  lines(FU$f100[, 1], FU$f100[, 2] / sd_U, col = adjustcolor(cc[["e100"]], 0.6), lwd = 0.7)
+  lines(FU$f100_h[, 1], FU$f100_h[, 2] / sd_U, col = "grey30", lwd = 0.9)
+  lines(long_am_100[, 1], mean(FU$f100_h[, 2] / sd_U) + long_am_100[, 2] / sd_U, col = cc[["e100"]], lwd = 1.9)
+  side_leg(c("~100-kyr ecc.", "Hilbert env.", "~2.4-Myr AM"),
+      c(adjustcolor(cc[["e100"]], 0.75), "grey30", cc[["e100"]]), c(0.9, 0.9, 1.9))
+  # E: 405-kyr eccentricity, its Hilbert envelope and the ~2.4-Myr cycle extracted from that envelope
+  pnl_s6("E", "405-kyr eccentricity, Hilbert envelope and ~2.4-Myr AM (1.9-3.2 Myr)", yl_car, last = TRUE)
+  lines(FU$f405[, 1], FU$f405[, 2] / sd_U, col = adjustcolor(cc[["e405"]], 0.6), lwd = 0.9)
+  lines(f405_env_h[, 1], f405_env_h[, 2] / sd_U, col = "grey30", lwd = 0.9)
+  lines(long_am_405[, 1], mean(f405_env_h[, 2] / sd_U) + long_am_405[, 2] / sd_U, col = cc[["e405"]], lwd = 1.9)
+  side_leg(c("405-kyr ecc.", "Hilbert env.", "~2.4-Myr AM"),
+      c(adjustcolor(cc[["e405"]], 0.75), "grey30", cc[["e405"]]), c(1.0, 0.9, 1.9))
   ndc_bot <- par("fig")[3]
   text(grconvertX(0.014, "ndc", "user"), grconvertY((ndc_top + ndc_bot) / 2, "ndc", "user"),
-      expression("Standardised " * sqrt(U) * " (" * sigma * ")"), srt = 90, xpd = NA)
-  x_axr <- grconvertX(grconvertX(par("usr")[2], "user", "inches") + 0.44, "inches", "user")
-  text(x_axr, grconvertY((ndc_top + ndc_bot) / 2, "ndc", "user"),
-      expression("Filtered amplitude (" * sigma * " of " * sqrt(U) * ")"), srt = 90, xpd = NA)
+      expression("Standardised amplitude (" * sigma * " of " * sqrt(U) * ")"), srt = 90, xpd = NA)
   mtext("Time (kyr; floating, 0 = top of the record)", side = 1, line = 1.7)
 })
 
