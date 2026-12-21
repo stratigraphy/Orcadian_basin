@@ -492,10 +492,10 @@ make_figure("Fig02_logs", 155, function() {
       lwds = c(0.9, 1.4), ltys = c(3, 1), frac_y = 0.5)
 })
 
-# Fig. 3: Spectral gamma-ray cross-plots (Th/U vs Th/K, CGR vs authigenic U, and GR vs U) ####
-make_figure("Fig03_crossplots", 78, function() {
+# Fig. 3: Spectral gamma-ray cross-plots and uranium share of total gamma ray by formation ####
+make_figure("Fig03_crossplots", 148, function() {
   set.seed(1)
-  layout(matrix(c(1, 2, 3, 4, 4, 4), 2, byrow = TRUE), heights = c(1, 0.14))
+  layout(matrix(c(1, 2, 3, 4, 5, 5), 3, byrow = TRUE), heights = c(1, 1, 0.14))
   par(oma = c(0, 0, 0, 0))
   ui <- as.integer(L$unit)
   o <- c(sample(which(!(ui %in% c(2, 5)))), sample(which(ui %in% c(2, 5))))
@@ -504,56 +504,100 @@ make_figure("Fig03_crossplots", 78, function() {
     for (j in seq_along(fm_names)) {
       s <- ui == j
       points(median(xv[s], na.rm = TRUE), median(yv[s], na.rm = TRUE),
-          pch = 21, bg = fm_col[j], col = "black", cex = 1.6, lwd = 0.9)
+          pch = 21, bg = fm_col[j], col = "black", cex = 1.75, lwd = 0.95)
     }
   }
-  par(mar = c(3, 3.2, 2.2, 0.7))
-  plot(L$ThU[o], (L$Th / L$K)[o], log = "xy", pch = 16, cex = 0.4, col = ptc[o], xlim = c(0.3, 100),
+  # A (top-left): Total gamma ray vs uranium, showing U as the main carrier of GR variance
+  ok_gu <- is.finite(L$GR) & is.finite(L$Uppm) & is.finite(L$CGR) & L$GR > 0
+  fit_gu <- lm(Uppm ~ GR, data = L[ok_gu, ])
+  r2_u <- 100 * summary(lm(GR ~ Uppm, data = L[ok_gu, ]))$r.squared
+  r2_cgr <- 100 * summary(lm(GR ~ CGR, data = L[ok_gu, ]))$r.squared
+  par(mar = c(3.1, 3.6, 2.8, 0.9))
+  plot(L$GR[o], L$Uppm[o], pch = 16, cex = 0.42, col = ptc[o], xlab = "", ylab = "")
+  title(xlab = "Total gamma ray, GR (API)", line = 1.8)
+  title(ylab = "Uranium, U (ppm)", line = 2.3)
+  abline(fit_gu, col = "grey20", lwd = 1.2, lty = 2)
+  med_pt(L$GR, L$Uppm)
+  u <- par("usr")
+  bg_text(u[1] + 0.03 * diff(u[1:2]), u[4] - 0.08 * diff(u[3:4]),
+      sprintf("GR variance explained:\n  U: %.0f%% (R\u00b2 = %.2f)\n  CGR (Th+K): %.0f%%",
+          r2_u, r2_u / 100, r2_cgr),
+      adj = c(0, 1), cex = 0.88)
+  plab("A")
+  # B (top-right): Horizontal 100% stacked bar chart of U vs CGR (Th+K) share by formation
+  D <- L[ok_gu, ]
+  D$gr_u <- pmax(D$GR - D$CGR, 0)
+  u_labs <- c("Eday Marl", "Eday Flagstone", "Eday Sandstone", "upper Orcadia", "lower Orcadia", "Whole record")
+  nu <- length(u_labs)
+  u_var_pct <- u_cnt_pct <- numeric(nu)
+  for (j in seq_len(nu)) {
+    sub <- if (j == nu) D else D[as.integer(D$unit) == j, ]
+    u_cnt_pct[j] <- 100 * sum(sub$gr_u) / sum(sub$GR)
+    vu <- var(sub$gr_u)
+    vc <- var(sub$CGR)
+    u_var_pct[j] <- 100 * vu / (vu + vc)
+  }
+  yy <- rev(seq_len(nu))
+  yy[nu] <- 0.75
+  par(mar = c(3.1, 6.8, 2.8, 0.9))
+  plot(NA, xlim = c(0, 100), ylim = c(0.15, nu + 0.55), xaxs = "i", yaxs = "i", yaxt = "n", xlab = "", ylab = "")
+  title(xlab = "Share of gamma-ray signal (%)", line = 1.8)
+  bh <- 0.31
+  # Top bar of each pair = GR variance share; bottom bar = mean GR counts share
+  for (j in seq_len(nu)) {
+    # Variance share bar (upper)
+    rect(0, yy[j] + 0.02, u_var_pct[j], yy[j] + 0.02 + bh, col = "#b2182b", border = "white", lwd = 0.5)
+    rect(u_var_pct[j], yy[j] + 0.02, 100, yy[j] + 0.02 + bh, col = "grey84", border = "white", lwd = 0.5)
+    if (u_var_pct[j] >= 18) {
+      text(u_var_pct[j] / 2, yy[j] + 0.02 + bh / 2, sprintf("%.0f%%", u_var_pct[j]), col = "white", font = 2, cex = 0.8)
+    } else {
+      text(u_var_pct[j] + 2, yy[j] + 0.02 + bh / 2, sprintf("%.0f%%", u_var_pct[j]), col = "#b2182b", adj = c(0, 0.5), font = 2, cex = 0.8)
+    }
+    # Counts share bar (lower)
+    rect(0, yy[j] - 0.02 - bh, u_cnt_pct[j], yy[j] - 0.02, col = "#ef8a62", border = "white", lwd = 0.5)
+    rect(u_cnt_pct[j], yy[j] - 0.02 - bh, 100, yy[j] - 0.02, col = "grey92", border = "white", lwd = 0.5)
+    text(u_cnt_pct[j] + 2, yy[j] - 0.02 - bh / 2, sprintf("%.0f%%", u_cnt_pct[j]), col = "grey25", adj = c(0, 0.5), cex = 0.78)
+  }
+  abline(h = 1.38, lty = 3, col = "grey45", lwd = 0.8)
+  axis(2, at = yy, labels = u_labs, las = 1, tick = FALSE, cex.axis = 0.9)
+  # Legend above panel B
+  u <- par("usr")
+  legend(u[1] - 20, u[4] + 0.02 * diff(u[3:4]),
+      legend = c("U (GR variance)", "U (mean GR)", "CGR: Th + K"),
+      fill = c("#b2182b", "#ef8a62", "grey86"), border = "grey40",
+      horiz = TRUE, bty = "n", xpd = NA, cex = 0.8, x.intersp = 0.4, yjust = 0)
+  box()
+  plab("B")
+  # C (bottom-left): Th/U vs Th/K (clay mineralogy and redox regimes)
+  par(mar = c(3.1, 3.6, 2.2, 0.9))
+  plot(L$ThU[o], (L$Th / L$K)[o], log = "xy", pch = 16, cex = 0.42, col = ptc[o], xlim = c(0.3, 100),
       ylim = c(0.5, 50), xaxs = "i", yaxs = "i", xlab = "", ylab = "", axes = FALSE)
   axis(1, at = c(0.5, 1, 2, 5, 10, 20, 50, 100), labels = c(0.5, 1, 2, 5, 10, 20, 50, 100))
   axis(2, at = c(0.5, 1, 2, 5, 10, 20, 50), labels = c(0.5, 1, 2, 5, 10, 20, 50))
   box()
   title(xlab = "Th/U", line = 1.8)
-  title(ylab = "Th/K", line = 2.2)
+  title(ylab = "Th/K", line = 2.3)
   fld <- c(28, 12, 3.5, 2)
   abline(h = fld, lty = c(2, 2, 1, 2), lwd = c(0.7, 0.7, 1.3, 0.7), col = "grey25")
   abline(v = c(2, 7), lty = 3, col = "grey25", lwd = 0.9)
   med_pt(L$ThU, L$Th / L$K)
-  text(c(0.78, 3.75, 26), 50, c("fixed U", "mixed", "leached U"), adj = c(0.5, -0.4), xpd = NA, font = 2, cex = 0.9)
+  text(c(0.78, 3.75, 26), 50, c("fixed U", "mixed", "leached U"), adj = c(0.5, -0.4), xpd = NA, font = 2, cex = 0.92)
   text(95, sqrt(c(50 * 28, 28 * 12, 12 * 3.5, 3.5 * 2, 2 * 0.5)),
       c("heavy Th minerals", "kaolinite", "mixed-layer clay", "illite", "micas, glauconite, feldspar"),
-      adj = c(1, 0.5), col = "grey20", cex = 0.85)
-  plab("A")
-  par(mar = c(3, 3.2, 2.2, 0.7))
-  plot(L$CGR[o], L$Uauth[o], pch = 16, cex = 0.4, col = ptc[o], ylim = c(-6, 20), xlab = "", ylab = "")
-  title(xlab = "CGR (API; U-free)", line = 1.8)
-  title(ylab = "Authigenic U = U \u2013 Th/3 (ppm)", line = 2.2)
+      adj = c(1, 0.5), col = "grey20", cex = 0.88)
+  plab("C")
+  # D (bottom-right): CGR vs authigenic U
+  par(mar = c(3.1, 3.6, 2.2, 0.9))
+  plot(L$CGR[o], L$Uauth[o], pch = 16, cex = 0.42, col = ptc[o], ylim = c(-6, 20), xlab = "", ylab = "")
+  title(xlab = "Computed gamma ray, CGR (API; U-free)", line = 1.8)
+  title(ylab = "Authigenic U = U \u2013 Th/3 (ppm)", line = 2.3)
   abline(h = 0, lwd = 1.3, col = "grey25")
   med_pt(L$CGR, L$Uauth)
   u <- par("usr")
   bg_text(u[2] - 0.015 * diff(u[1:2]), 0.3, "detrital background", adj = c(1, 0), cex = 0.88)
-  bg_text(u[1] + 0.025 * diff(u[1:2]), u[4] - 0.06 * diff(u[3:4]),
-      sprintf("%.0f%% > 0 ppm\n(clipped at 20 ppm)", 100 * xp$uauth_pos), adj = c(0, 1), cex = 0.88)
-  plab("B")
-  # C: Total gamma ray vs uranium, showing U as the dominant carrier of GR variance
-  ok_gu <- is.finite(L$GR) & is.finite(L$Uppm) & is.finite(L$CGR) & L$GR > 0
-  fit_gu <- lm(Uppm ~ GR, data = L[ok_gu, ])
-  r2_u <- 100 * summary(lm(GR ~ Uppm, data = L[ok_gu, ]))$r.squared
-  r2_cgr <- 100 * summary(lm(GR ~ CGR, data = L[ok_gu, ]))$r.squared
-  u_tot_pct <- 100 * sum(pmax(L$GR[ok_gu] - L$CGR[ok_gu], 0)) / sum(L$GR[ok_gu])
-  u_hi_pct <- 100 * mean(pmax(L$GR[ok_gu & L$GR > 150] - L$CGR[ok_gu & L$GR > 150], 0) / L$GR[ok_gu & L$GR > 150])
-  par(mar = c(3, 3.2, 2.2, 0.7))
-  plot(L$GR[o], L$Uppm[o], pch = 16, cex = 0.4, col = ptc[o], xlab = "", ylab = "")
-  title(xlab = "Total gamma ray, GR (API)", line = 1.8)
-  title(ylab = "Uranium, U (ppm)", line = 2.2)
-  abline(fit_gu, col = "grey20", lwd = 1.2, lty = 2)
-  med_pt(L$GR, L$Uppm)
-  u <- par("usr")
-  bg_text(u[1] + 0.03 * diff(u[1:2]), u[4] - 0.1 * diff(u[3:4]),
-      sprintf("GR variance:\n  U: %.0f%% (R\u00b2 = %.2f)\n  CGR (Th+K): %.0f%%\nShare of GR counts:\n  mean %.0f%% (%.0f%% at >150 API)",
-          r2_u, r2_u / 100, r2_cgr, u_tot_pct, u_hi_pct),
-      adj = c(0, 1), cex = 0.84)
-  plab("C")
+  bg_text(u[1] + 0.025 * diff(u[1:2]), u[4] - 0.08 * diff(u[3:4]),
+      sprintf("%.0f%% of samples > 0 ppm (clipped at 20 ppm)", 100 * xp$uauth_pos), adj = c(0, 1), cex = 0.88)
+  plab("D")
   par(mar = c(0, 0, 0, 0))
   plot.new()
   legend("center", c(fm_names, "formation median"), pch = c(rep(16, 5), 21), col = c(fm_col, "black"),
