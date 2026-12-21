@@ -524,15 +524,14 @@ make_figure("Fig03_crossplots", 148, function() {
           r2_u, r2_u / 100, r2_cgr),
       adj = c(0, 1), cex = 0.88)
   plab("A")
-  # B (top-right): Horizontal 100% stacked bar chart of U vs CGR (Th+K) share by formation
+  # B (top-right): Single 100% stacked horizontal bar per formation (U vs CGR share of GR variance)
   D <- L[ok_gu, ]
   D$gr_u <- pmax(D$GR - D$CGR, 0)
   u_labs <- c("Eday Marl", "Eday Flagstone", "Eday Sandstone", "upper Orcadia", "lower Orcadia", "Whole record")
   nu <- length(u_labs)
-  u_var_pct <- u_cnt_pct <- numeric(nu)
+  u_var_pct <- numeric(nu)
   for (j in seq_len(nu)) {
     sub <- if (j == nu) D else D[as.integer(D$unit) == j, ]
-    u_cnt_pct[j] <- 100 * sum(sub$gr_u) / sum(sub$GR)
     vu <- var(sub$gr_u)
     vc <- var(sub$CGR)
     u_var_pct[j] <- 100 * vu / (vu + vc)
@@ -541,31 +540,30 @@ make_figure("Fig03_crossplots", 148, function() {
   yy[nu] <- 0.75
   par(mar = c(3.1, 6.8, 2.8, 0.9))
   plot(NA, xlim = c(0, 100), ylim = c(0.15, nu + 0.55), xaxs = "i", yaxs = "i", yaxt = "n", xlab = "", ylab = "")
-  title(xlab = "Share of gamma-ray signal (%)", line = 1.8)
-  bh <- 0.31
-  # Top bar of each pair = GR variance share; bottom bar = mean GR counts share
+  title(xlab = "Share of gamma-ray variance (%)", line = 1.8)
+  bh <- 0.58
   for (j in seq_len(nu)) {
-    # Variance share bar (upper)
-    rect(0, yy[j] + 0.02, u_var_pct[j], yy[j] + 0.02 + bh, col = "#b2182b", border = "white", lwd = 0.5)
-    rect(u_var_pct[j], yy[j] + 0.02, 100, yy[j] + 0.02 + bh, col = "grey84", border = "white", lwd = 0.5)
-    if (u_var_pct[j] >= 18) {
-      text(u_var_pct[j] / 2, yy[j] + 0.02 + bh / 2, sprintf("%.0f%%", u_var_pct[j]), col = "white", font = 2, cex = 0.8)
+    p_u <- u_var_pct[j]
+    p_c <- 100 - p_u
+    rect(0, yy[j] - bh / 2, p_u, yy[j] + bh / 2, col = "#b2182b", border = "white", lwd = 0.6)
+    rect(p_u, yy[j] - bh / 2, 100, yy[j] + bh / 2, col = "grey84", border = "white", lwd = 0.6)
+    if (p_u >= 18) {
+      text(p_u / 2, yy[j], sprintf("%.0f%%", p_u), col = "white", font = 2, cex = 0.88)
     } else {
-      text(u_var_pct[j] + 2, yy[j] + 0.02 + bh / 2, sprintf("%.0f%%", u_var_pct[j]), col = "#b2182b", adj = c(0, 0.5), font = 2, cex = 0.8)
+      text(p_u + 2, yy[j], sprintf("%.0f%%", p_u), col = "#b2182b", adj = c(0, 0.5), font = 2, cex = 0.85)
     }
-    # Counts share bar (lower)
-    rect(0, yy[j] - 0.02 - bh, u_cnt_pct[j], yy[j] - 0.02, col = "#ef8a62", border = "white", lwd = 0.5)
-    rect(u_cnt_pct[j], yy[j] - 0.02 - bh, 100, yy[j] - 0.02, col = "grey92", border = "white", lwd = 0.5)
-    text(u_cnt_pct[j] + 2, yy[j] - 0.02 - bh / 2, sprintf("%.0f%%", u_cnt_pct[j]), col = "grey25", adj = c(0, 0.5), cex = 0.78)
+    if (p_c >= 18) {
+      text(p_u + p_c / 2, yy[j], sprintf("%.0f%%", p_c), col = "grey20", font = 1, cex = 0.85)
+    }
   }
   abline(h = 1.38, lty = 3, col = "grey45", lwd = 0.8)
   axis(2, at = yy, labels = u_labs, las = 1, tick = FALSE, cex.axis = 0.9)
   # Legend above panel B
   u <- par("usr")
-  legend(u[1] - 20, u[4] + 0.02 * diff(u[3:4]),
-      legend = c("U (GR variance)", "U (mean GR)", "CGR: Th + K"),
-      fill = c("#b2182b", "#ef8a62", "grey86"), border = "grey40",
-      horiz = TRUE, bty = "n", xpd = NA, cex = 0.8, x.intersp = 0.4, yjust = 0)
+  legend(u[1], u[4] + 0.02 * diff(u[3:4]),
+      legend = c("Uranium (GR \u2212 CGR)", "Detrital CGR (Th + K)"),
+      fill = c("#b2182b", "grey84"), border = "grey40",
+      horiz = TRUE, bty = "n", xpd = NA, cex = 0.85, x.intersp = 0.45, yjust = 0)
   box()
   plab("B")
   # C (bottom-left): Th/U vs Th/K (clay mineralogy and redox regimes)
