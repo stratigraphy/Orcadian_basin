@@ -520,8 +520,8 @@ make_figure("Fig03_crossplots", 148, function() {
   med_pt(L$GR, L$Uppm)
   u <- par("usr")
   bg_text(u[1] + 0.03 * diff(u[1:2]), u[4] - 0.08 * diff(u[3:4]),
-      sprintf("GR variance explained:\n  U: %.0f%% (R\u00b2 = %.2f)\n  CGR (Th+K): %.0f%%",
-          r2_u, r2_u / 100, r2_cgr),
+      sprintf("GR variance explained:\n  U: %.0f%% (R\u00b2 = %.2f)",
+          r2_u, r2_u / 100),
       adj = c(0, 1), cex = 0.88)
   mtext("A", side = 3, adj = 0, line = 0.35, font = 2, cex = 1.15)
   # B (top-right): Single 100% stacked horizontal bar per formation (U vs CGR share of GR variance)
