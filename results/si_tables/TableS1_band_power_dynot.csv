@@ -1,6 +1,6 @@
 "Interval","Rate (cm/kyr)","Prec.","Obl.","DYNOT","Null mean",">95% null (%)","<5% null (%)"
-"Eday Marl Fm",15.9,0.15,0.1,0.29,0.37,0,15
-"Eday Flagstone Fm",12.6,1.35,1.19,0.29,0.34,39,42
-"Lower Eday Sandstone",14.5,0.12,0.14,0.31,0.37,8,47
-"upper Orcadia interval (<3138 m)",17,0.35,0.38,0.34,0.37,16,0
-"lower Orcadia interval (>3138 m)",10.7,1.51,1.56,0.37,0.28,34,2
+"Eday Marl Fm",16,0.18,0.11,0.3,0.36,0,18
+"Eday Flagstone Fm",12.8,1.63,1.37,0.3,0.33,41,42
+"Lower Eday Sandstone",14.5,0.14,0.16,0.3,0.36,13,42
+"upper Orcadia interval (<3138 m)",17,0.41,0.43,0.35,0.36,17,0
+"lower Orcadia interval (>3138 m)",9.7,1.35,1.42,0.33,0.26,30,3

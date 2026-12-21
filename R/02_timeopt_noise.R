@@ -1,11 +1,14 @@
 # Same-rate noise calibration of TimeOpt (fit = 2) for square-root uranium of well 12/13-1 ####
-# The record is either kept at constant sedimentation rate ("none") or mapped onto the relative sedimentation-rate
-# history of the 405-kyr ridge track with only the mean rate free ("final"; pseudo-depth with the same thickness).
+# The record is mapped onto the relative sedimentation-rate
+# history of a minimal tuning with only the mean rate free ("minimal"; pseudo-depth with the same thickness). The
+# minimal tuning is independent of the CWT age model: Taner band-pass of 40.5-81 m in depth, maxima = 405-kyr tie
+# points (model H of the age-model tests, results/age_model_tests/alt_age_models_v6.rds, built on the record from
+# 2755.4 m and extended to 2744.4 m with the rate of its uppermost 20 m).
 # TimeOpt scans 1-60 cm/kyr; at every trial rate the record's r2_opt is compared with that of noise series (AR(1)
 # with the lag-1 autocorrelation of the detrended record, or power-law noise with its spectral slope) passed through
 # TimeOpt with identical settings. Same-rate p = (number of noise r2_opt >= record + 1) / (n + 1).
 # Run from the repository root: Rscript R/02_timeopt_noise.R [n_sim = 200] [cores = 2]
-# Output: results/timeopt_noise/calib_shape_<shape>_<noise>.rds (Fig. 4, Supplementary Fig. 6)
+# Output: results/timeopt_noise/calib_shape_<shape>_<noise>.rds (Fig. 4)
 
 source(file.path("R", "00_setup.R"))
 suppressMessages(library(astrochron))
@@ -16,7 +19,14 @@ out_dir <- file.path(res_dir, "timeopt_noise")
 dir.create(out_dir, showWarnings = FALSE, recursive = TRUE)
 
 URAN <- sqrtU_1213(2744.4)
-am <- read.csv(file.path(data_dir, "12-13-1_age_model_final_full.csv"))
+# Minimal tuning (Taner 40.5-81 m, model H), extended to the top of the record with the rate of its uppermost 20 m
+mt <- readRDS(file.path(res_dir, "age_model_tests", "alt_age_models_v6.rds"))[["H"]]
+s20 <- mt$depth <= min(mt$depth) + 20
+v20 <- diff(range(mt$time[s20])) / diff(range(mt$depth[s20]))
+t_min <- approx(mt$depth, mt$time, URAN[, 1], rule = 2)$y
+up <- URAN[, 1] < min(mt$depth)
+t_min[up] <- (URAN[up, 1] - min(mt$depth)) * v20
+t_min <- t_min - min(t_min)
 targetE <- c(405.7, 130.7, 123.8, 98.9, 94.9)
 
 run_to <- function(d, targetE) {
@@ -55,8 +65,8 @@ par_run <- function(X, FUN, cores, ...) {
 }
 
 calib <- function(shape, null_type) {
-  if (shape == "final") {
-    tt <- approx(am$depth_m, am$time_kyr, URAN[, 1], rule = 2)$y
+  if (shape == "minimal") {
+    tt <- t_min
   } else {
     tt <- URAN[, 1] - URAN[1, 1]
   }
@@ -91,6 +101,5 @@ calib <- function(shape, null_type) {
   invisible(res)
 }
 
-calib("none", "ar1")
-calib("final", "ar1")
-calib("final", "pl")
+calib("minimal", "ar1")
+calib("minimal", "pl")

@@ -1,5 +1,5 @@
 # Is the precession constant k of the tuned square-root uranium record set by the data or by the search window? ####
-# The k of the manuscript (20.60 +/- 0.83 kyr, obliquity + precession) comes from WaverideR::test_tuned: significant
+# The k of the manuscript (21.27 +/- 0.52 kyr, obliquity + precession) comes from WaverideR::test_tuned: significant
 # MTM peaks of the tuned record are assigned to k+s3, k+s6, k+g5, k+g2 and k+g4 within a search window
 # k = 19.5-23.5 kyr, and all consistent assignments in play are combined. This script
 #   1. moves the window (18.5-22.5 and 20.5-24.5 kyr), widens it (17.5-25.5 kyr) and slides a 4-kyr window in steps of
@@ -7,7 +7,8 @@
 #   2. runs the same pipeline on noise without astronomical signal (null test): AR(1) and power-law noise with the
 #      lag-1 autocorrelation or the spectral slope of the square-root uranium depth series, simulated in depth and put
 #      on time with the same age model (405-kyr ridge), for the same four windows.
-# Run from the repository root: Rscript R/04_k_window_test.R [n_ar1 = 200] [n_pl = 100] [cores = 2]
+# Run from the repository root: Rscript R/04_k_window_test.R [n_ar1 = 10000] [n_pl = 10000] [cores = 2] [null_windows = manuscript]
+#   null_windows = "manuscript" runs the null test in the 19.5-23.5 kyr window only; "all" runs it in all four windows.
 # Output: results/k_window_test/ (k_window_test.rds and csv tables; Fig. 7 and Supplementary section 5)
 source(file.path("R", "00_setup.R"))
 suppressPackageStartupMessages({
@@ -17,9 +18,10 @@ suppressPackageStartupMessages({
 a <- commandArgs(TRUE)
 out_dir <- file.path(res_dir, "k_window_test")
 dir.create(out_dir, showWarnings = FALSE, recursive = TRUE)
-n_ar1 <- 200
-n_pl <- 100
+n_ar1 <- 10000
+n_pl <- 10000
 cores <- 2
+null_windows <- "manuscript"
 if (length(a) >= 1) {
   n_ar1 <- as.integer(a[1])
 }
@@ -28,6 +30,9 @@ if (length(a) >= 2) {
 }
 if (length(a) >= 3) {
   cores <- as.integer(a[3])
+}
+if (length(a) >= 4) {
+  null_windows <- a[4]
 }
 # inputs: the square-root uranium depth series and the final age model (depth, time)
 URAN <- sqrtU_1213(2744.4)
@@ -147,7 +152,13 @@ for (s in seq_len(n_ar1)) {
   jobs[[length(jobs) + 1]] <- list(type = "AR1", seed = 1000 + s)
 }
 for (s in seq_len(n_pl)) {
-  jobs[[length(jobs) + 1]] <- list(type = "power law", seed = 5000 + s)
+  jobs[[length(jobs) + 1]] <- list(type = "power law", seed = 1000000 + s)
+}
+# windows used in the null test
+if (null_windows == "manuscript") {
+  null_win <- windows[1, , drop = FALSE]
+} else {
+  null_win <- windows
 }
 null_job <- function(job) {
   if (job$type == "AR1") {
@@ -157,10 +168,10 @@ null_job <- function(job) {
   }
   x <- cbind(am[, "time"], y)
   rows <- NULL
-  for (i in seq_len(nrow(windows))) {
-    v <- run_k(x, windows$lo[i], windows$hi[i])
-    rows <- rbind(rows, data.frame(type = job$type, seed = job$seed, window = windows$window[i], lo = windows$lo[i],
-        hi = windows$hi[i], t(v)))
+  for (i in seq_len(nrow(null_win))) {
+    v <- run_k(x, null_win$lo[i], null_win$hi[i])
+    rows <- rbind(rows, data.frame(type = job$type, seed = job$seed, window = null_win$window[i], lo = null_win$lo[i],
+        hi = null_win$hi[i], t(v)))
   }
   rows
 }
@@ -169,29 +180,29 @@ invisible(parallel::clusterEvalQ(cl, suppressPackageStartupMessages({
   library(astrochron)
   library(WaverideR)
 })))
-parallel::clusterExport(cl, c("am", "windows", "run_k", "n", "rho", "beta", "sim_ar1", "sim_pl"))
+parallel::clusterExport(cl, c("am", "null_win", "run_k", "n", "rho", "beta", "sim_ar1", "sim_pl"))
 t0 <- Sys.time()
 res <- parallel::parLapply(cl, jobs, null_job)
 parallel::stopCluster(cl)
-cat("null runs:", length(jobs), "x", nrow(windows), "windows,", format(Sys.time() - t0), "\n")
+cat("null runs:", length(jobs), "x", nrow(null_win), "windows,", format(Sys.time() - t0), "\n")
 null <- do.call(rbind, res)
 write.csv(null, file.path(out_dir, "k_window_null.csv"), row.names = FALSE)
 
 # Summary of the null test per noise type and window ####
 summ <- NULL
 for (ty in unique(null$type)) {
-  for (i in seq_len(nrow(windows))) {
-    d <- null[null$type == ty & null$window == windows$window[i], ]
-    o <- obs[obs$window == windows$window[i], ]
+  for (i in seq_len(nrow(null_win))) {
+    d <- null[null$type == ty & null$window == null_win$window[i], ]
+    o <- obs[obs$window == null_win$window[i], ]
     kb <- d$k_both[!is.na(d$k_both)]
-    summ <- rbind(summ, data.frame(type = ty, window = windows$window[i], n_sim = nrow(d),
+    summ <- rbind(summ, data.frame(type = ty, window = null_win$window[i], n_sim = nrow(d),
         share_pass = mean(d$pass), share_with_k_both = mean(!is.na(d$k_both)),
         k_both_median = median(kb), k_both_lo95 = unname(quantile(kb, 0.025)),
         k_both_hi95 = unname(quantile(kb, 0.975)), sd_both_median = median(d$sd_both, na.rm = TRUE),
         n_best_median = median(d$n_best), share_n_best_ge_obs = mean(d$n_best >= o$n_best),
         share_within_obs_1sd = mean(abs(d$k_both - o$k_both) <= o$sd_both, na.rm = TRUE) *
         mean(!is.na(d$k_both)),
-        obs_k_both = o$k_both, obs_n_best = o$n_best, window_centre = (windows$lo[i] + windows$hi[i]) / 2))
+        obs_k_both = o$k_both, obs_n_best = o$n_best, window_centre = (null_win$lo[i] + null_win$hi[i]) / 2))
   }
 }
 for (v in names(summ)) {

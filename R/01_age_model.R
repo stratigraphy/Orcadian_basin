@@ -4,6 +4,9 @@
 # AstroGeoFit rate guide. Points outside 0.8-1.2 times the local tracked period are removed and interpolated
 # (WaverideR::completed_series), the curve is smoothed (LOWESS span 0.05, astrochron::noLow) and converted to
 # floating time with 405 kyr per tracked period (WaverideR::curve2time). lambda = 8 gives the final model.
+# Thin 405-kyr cycle: at 3190-3215 m the ridge is restricted to 14-23 m. There the sedimentation rate drops and the
+# 405-kyr cycle thins to ~18 m (implied ~100-kyr cycle ~4.5 m, on the strong 4-5 m ridge); without the restriction
+# the path stays on the ~45 m ridge and skips one 405-kyr cycle (Supplementary section 4).
 # Run from the repository root: Rscript R/01_age_model.R
 # Output: results/age_model/12-13-1_age_model_rerun.csv (compare with data/12-13-1_age_model_final_full.csv) and
 # results/age_model/12-13-1_ridge_tracks.rds (lambda 0.5, 2 and 8).
@@ -47,6 +50,10 @@ for (i in seq_along(step)) {
   e[per[band] < 0.5 * g[i] | per[band] > 2 * g[i]] <- -1e6
   E[i, ] <- e
 }
+# Thin 405-kyr cycle at 3190-3215 m: only periods of 14-23 m are allowed in this window
+thin_win <- c(3190, 3215)
+rw <- which(xx[step] >= thin_win[1] & xx[step] <= thin_win[2])
+E[rw, per[band] > 23 | per[band] < 14] <- -1e6
 
 # Viterbi path with a quadratic penalty on log-period jumps
 viterbi <- function(E, lam) {

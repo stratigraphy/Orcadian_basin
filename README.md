@@ -19,7 +19,7 @@ The DOIs are filled in after the first GitHub release and the upload of the data
 | `data/raw/` | Place for the wireline-log files from the National Data Repository (not redistributed; see `data/raw/README.md`). |
 | `data_large/` | Place for `figure_objects.RData` (713 MB) from the separate Zenodo data record (see `data_large/README.md`). |
 | `results/` | Precomputed outputs used by the figures: TimeOpt noise calibrations and family-wise p (`timeopt_noise/`), precession-constant window and null tests (`k_window_test/`), age-model tests and alternative age models (`age_model_tests/`), red-noise wavelet simulations (`wavelet_rednoise_sqrtU.rds`) and Supplementary Tables 1-2 (`si_tables/`). |
-| `figures/` | Figures 1-9 (PDF and PNG) and Supplementary Figures 1-13 (PNG; Figs 6 and 11 also PDF). |
+| `figures/` | Figures 1-9 (PDF and PNG) and Supplementary Figures 1-13 (PNG; Figs 6-8, 11 and 12 also PDF). |
 
 ## Scripts
 
@@ -28,19 +28,20 @@ Run every script from the repository root, e.g. `Rscript R/08_figures_main.R`.
 | Script | Purpose | Paper | Output |
 |---|---|---|---|
 | `01_age_model.R` | Final age model: power-following 405-kyr ridge in the depth CWT of square-root uranium | Methods, Fig. 5 | `results/age_model/` |
-| `02_timeopt_noise.R` | Same-rate noise calibration of TimeOpt (constant rate and rate history of the 405-kyr track; AR(1) and power-law noise) | Fig. 4, Suppl. Fig. 6 | `results/timeopt_noise/` |
+| `02_timeopt_noise.R` | Same-rate noise calibration of TimeOpt (rate history of a minimal tuning, Taner 40.5-81 m in depth; AR(1) and power-law noise) | Fig. 4 | `results/timeopt_noise/` |
 | `03_family_wise_p.R` | Family-wise p of the rate-history calibration (minimum-p method) | Results, Fig. 4 | `results/timeopt_noise/family_wise_p.csv` |
 | `04_k_window_test.R` | Precession constant k: window-shift and red-noise null tests | Fig. 7, Suppl. section 5 | `results/k_window_test/` |
-| `05_age_model_tests.R` | Astronomical tests of the nine age models | Suppl. Fig. 12, Table 2 | `results/age_model_tests/` |
+| `05_age_model_tests.R` | Astronomical tests of the nine age models | Suppl. Table 2 | `results/age_model_tests/` |
 | `06_well_11-25-2.R` | 405-kyr ridge tracking and sensitivity tests in well 11/25-2 ST1 | Suppl. Fig. 13 | `results/well_11-25-2/` |
-| `08_figures_main.R` | Figures 1-9 and Supplementary Figures 6 and 11; builds the figure-object cache when it is missing | Figs 1-9 | `figures/` |
-| `09_figures_si.R` | Supplementary Figures 2-5, 7-10, 12-13 and Supplementary Tables 1-2 | Supplementary material | `figures/`, `results/si_tables/` |
+| `08_figures_main.R` | Figures 2-7 and 9 and Supplementary Figs 6-8, 11 and 12; builds the figure-object cache when it is missing | Figs 2-7, 9 | `figures/` |
+| `09_figures_si.R` | Supplementary Figures 2-5, 9, 10 and 13 and Supplementary Tables 1-2 | Supplementary material | `figures/`, `results/si_tables/` |
+| `10_figure_s1_wells.R` | Supplementary Fig. 1: gamma-ray and uranium logs of 12 Inner Moray Firth wells hung on the Achanarras fish bed (tops of Marshall et al. 2019); rebuilds `data/neighbour_wells/S1_logs.csv` from the NDR LAS files when their folder is given | Suppl. Fig. 1 | `figures/` |
 
 `08_figures_main.R` loads `data_large/figure_objects.RData` when present (about 30 s). Without it, the script rebuilds all
 analysis objects from the logs in `data/raw/` and the files in `data/` and `results/`, and saves the cache; this takes
-much longer (the DYNOT and lag-1 null tests run on all available cores). Figures 1 and 8 are drawn from Illustrator
-artwork that is not part of the repository; the published versions are in `figures/`. Supplementary Fig. 1 (screening
-of 17 Inner Moray Firth wells) is included as the published image.
+much longer (the DYNOT and lag-1 null tests run on all available cores). Figures 1 and 8 are artwork (H. Omar) that
+the scripts never redraw; the published versions are in `figures/`. Supplementary Fig. 1 is drawn by
+`10_figure_s1_wells.R` from the log extract in `data/neighbour_wells/`.
 
 ### Reproducibility
 
@@ -72,7 +73,6 @@ install.packages(c("remotes", "astrochron"))
 remotes::install_github("stratigraphy/WaverideR")
 ```
 
-- Optional, only to redraw Figs 1 and 8 from the artwork: pdftools and magick.
 
 Parallel code uses PSOCK clusters and runs on Windows, macOS and Linux.
 

@@ -29,32 +29,32 @@ soft_hyphen <- function(v) {
   v
 }
 
-save_figure <- function(fig, name, w, h) {
+save_figure <- function(fig, name, w, h, ps = 8) {
   pdf(fig_file(name, ".pdf"), width = w / 25.4, height = h / 25.4, onefile = FALSE, bg = "white",
-      family = fig_font_pdf, encoding = "WinAnsi", useDingbats = FALSE, pointsize = 8)
+      family = fig_font_pdf, encoding = "WinAnsi", useDingbats = FALSE, pointsize = ps)
   fig_pdf <- fig
   fig_pdf[[1]] <- soft_hyphen(fig[[1]])
   replayPlot(fig_pdf)
   invisible(dev.off())
-  tiff(fig_file(name, ".tif"), width = w / 25.4, height = h / 25.4, units = "in", res = 300, compression = "lzw",
-      family = fig_font_bmp, bg = "white", pointsize = 8)
+  tiff(fig_file(name, ".tif"), width = w / 25.4, height = h / 25.4, units = "in", res = 600, compression = "lzw",
+      family = fig_font_bmp, bg = "white", pointsize = ps)
   replayPlot(fig)
   invisible(dev.off())
-  png(fig_file(name, ".png"), width = w / 25.4, height = h / 25.4, units = "in", res = 300, family = fig_font_bmp,
-      bg = "white", pointsize = 8)
+  png(fig_file(name, ".png"), width = w / 25.4, height = h / 25.4, units = "in", res = 600, family = fig_font_bmp,
+      bg = "white", pointsize = ps)
   replayPlot(fig)
   invisible(dev.off())
 }
 
-make_figure <- function(name, h, draw, w = 174) {
-  pdf(NULL, width = w / 25.4, height = h / 25.4, pointsize = 8, family = fig_font_pdf, encoding = "WinAnsi",
+make_figure <- function(name, h, draw, w = 174, ps = 8) {
+  pdf(NULL, width = w / 25.4, height = h / 25.4, pointsize = ps, family = fig_font_pdf, encoding = "WinAnsi",
       bg = "white")
   dev.control("enable")
   par(mgp = c(1.8, 0.4, 0), tcl = -0.25, las = 1, cex = 1, lwd = 0.8)
   draw()
   fig <- recordPlot()
   invisible(dev.off())
-  save_figure(fig, name, w, h)
+  save_figure(fig, name, w, h, ps)
   cat("written:", name, "\n")
   invisible(name)
 }
@@ -69,7 +69,8 @@ cc <- c(e405 = "#2166ac", e100 = "#d6604d", obl = "#1b7837", prec = "#762a83", l
     data = "grey55", ink = "grey10")
 fm_names <- c("Eday Marl", "Eday Flagstone", "Eday Sandstone", "upper Orcadia", "lower Orcadia")
 fm_short <- c("Marl", "Flag.", "Sst.", "u. Orc.", "l. Orc.")
-fm_col <- c("#1b9e77", "#2a78d6", "#e69f00", "#bdbdbd", "#4d4d4d")
+# formation colours chosen not to repeat the blue, orange and red of the proxy curves
+fm_col <- c("#1b9e77", "#8c6bb1", "#d9b365", "#bdbdbd", "#4d4d4d")
 fm_txt <- c("white", "white", "black", "black", "white")
 stage_col <- c(Givetian = "#F1E185", Eifelian = "#F1D576")
 afb_col <- "#d7191c"
@@ -125,7 +126,7 @@ strat_panel <- function(b, xlim, labels = TRUE, afb = TRUE) {
   ys <- c(0, 0.9, 1.05, 1.95, 2.1, 3)
   fu <- strat_units(b)
   strip_boxes(fu$top, fu$base, ys[1], ys[2], fu$name, fu$col, fu$txt, fu$short)
-  strip_boxes(c(b[["top"]], b[["AFB"]]), c(b[["Orcadia"]], b[["base"]]), ys[3], ys[4],
+  strip_boxes(c(b[["top"]], b[["AFB"]]), c(b[["flag"]], b[["base"]]), ys[3], ys[4],
       c("Taghanic Crisis", "Ka\u010d\u00e1k Event"), c("grey30", "grey30"), c("white", "white"),
       c("Taghanic", "Ka\u010d\u00e1k"))
   strip_boxes(c(b[["top"]], b[["AFB"]]), c(b[["AFB"]], b[["base"]]), ys[5], ys[6], c("Givetian", "Eifelian"),
@@ -147,7 +148,7 @@ bounds_v <- function(b, col = "grey35") {
   abline(v = b[["AFB"]], col = afb_col, lwd = 1)
 }
 
-plab <- function(l, title = NULL, inside = FALSE) {
+plab <- function(l, title = NULL, inside = FALSE, col = "black") {
   if (inside) {
     u <- par("usr")
     x <- u[1] + 0.006 * diff(u[1:2])
@@ -155,9 +156,9 @@ plab <- function(l, title = NULL, inside = FALSE) {
     if (par("ylog")) {
       y <- 10^y
     }
-    text(x, y, l, adj = c(0, 1), font = 2, cex = 1.15)
+    text(x, y, l, adj = c(0, 1), font = 2, cex = 1.15, col = col)
     if (!is.null(title)) {
-      text(x + strwidth(paste0(l, "  "), font = 2, cex = 1.15), y, title, adj = c(0, 1), font = 2)
+      text(x + strwidth(paste0(l, "  "), font = 2, cex = 1.15), y, title, adj = c(0, 1), font = 2, col = col)
     }
   } else {
     mtext(l, side = 3, adj = 0, line = 0.25, font = 2, cex = 1.15, at = grconvertX(par("fig")[1] + 0.004, "ndc",
@@ -212,6 +213,25 @@ scalogram_img <- function(w, ylim, xlim = range(w$x), ...) {
   polygon(c(w$coi.1, rev(w$coi.1)), c(w$coi.2, rep(max(y) + 10, length(w$coi.2))), col = adjustcolor("white", 0.55),
       border = NA)
   box()
+  invisible(unname(q))
+}
+
+# Vertical colour bar of the scalogram colours (square root of wavelet power between the clipping limits zlim),
+# drawn in the right margin of the current plot over its full height
+cbar_right <- function(zlim, lab = expression(sqrt(Power)), off = 0.06, wd = 0.09, cex = 0.9) {
+  u <- par("usr")
+  xin <- grconvertX(u[2], "user", "inches")
+  xu <- function(d) grconvertX(xin + d, "inches", "user")
+  y <- seq(u[3], u[4], length.out = 101)
+  rect(xu(off), y[-101], xu(off + wd), y[-1], col = hcl.colors(100, "viridis"), border = NA, xpd = NA)
+  rect(xu(off), u[3], xu(off + wd), u[4], border = "grey20", lwd = 0.5, xpd = NA)
+  tk <- pretty(zlim, 4)
+  tk <- tk[tk >= zlim[1] & tk <= zlim[2]]
+  ty <- u[3] + (tk - zlim[1]) / diff(zlim) * (u[4] - u[3])
+  segments(xu(off + wd), ty, xu(off + wd + 0.03), ty, lwd = 0.5, xpd = NA)
+  text(xu(off + wd + 0.045), ty, format(tk), adj = c(0, 0.5), cex = cex, xpd = NA)
+  text(xu(off + wd + 0.045 + max(strwidth(format(tk), "inches", cex = cex)) + 0.09), mean(u[3:4]), lab, srt = 90,
+      xpd = NA, cex = cex)
 }
 
 bg_text <- function(x, y, lab, adj = c(0, 0), cex = 1, col = "grey10") {

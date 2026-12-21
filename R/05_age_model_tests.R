@@ -1,4 +1,4 @@
-# Tests of the nine age models of well 12/13-1 (Supplementary Fig. 12 and Supplementary Table 2) ####
+# Tests of the nine age models of well 12/13-1 (Supplementary Table 2) ####
 # Each age model tunes the square-root uranium record; WaverideR::test_tuned then returns the precession constant k
 # (19.5-23.5 kyr window), the significant astronomical peaks and the amplitude-modulation surrogate tests.
 # Age models: the final power-following 405-kyr ridge (cons; data/12-13-1_age_model_final_full.csv), constant-rate
