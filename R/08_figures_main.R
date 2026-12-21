@@ -845,8 +845,8 @@ long_f <- list(taner(FU$x, flow = 1 / 1550, fhigh = 1 / 1000, roll = 10^10, xmax
     addmean = FALSE, genplot = FALSE, verbose = FALSE))
 make_figure("FigS06_long_cycles", 130, function() {
   layout(matrix(1:3, 3), heights = c(0.56, 1.05, 1.18))
-  par(oma = c(2.6, 0, 0, 0.6))
-  par(mar = c(0.25, 5.2, 1.4, 0.4))
+  par(oma = c(2.6, 0, 0, 7.6))
+  par(mar = c(0.25, 5.2, 1.4, 0.2))
   strat_panel(b_t, xl_t)
   # sqrt(U) standardised and the filters in the same units (standard deviations of sqrt(U)), without rescaling
   zU <- zsc(FU$x[, 2])
@@ -854,7 +854,7 @@ make_figure("FigS06_long_cycles", 130, function() {
   s6_yl <- s6_yl + c(-0.05, 0.05) * diff(s6_yl)
   labs_l <- c("~1.2-Myr cycle (1.0-1.55 Myr)", "~2.4-Myr cycle (1.9-3.2 Myr)")
   for (i in 1:2) {
-    par(mar = c(if (i == 2) { 0.3 } else { 0.35 }, 5.2, 1.25, 0.4))
+    par(mar = c(if (i == 2) { 0.3 } else { 0.35 }, 5.2, 1.25, 0.2))
     if (i == 1) {
       ndc_top <- par("fig")[4]
     }
@@ -865,8 +865,11 @@ make_figure("FigS06_long_cycles", 130, function() {
     lines(long_f[[i]][, 1], long_f[[i]][, 2] / sd_U, col = long_cols[i], lwd = 1.8)
     mtext(c("A", "B")[i], side = 3, adj = 0, line = 0.2, font = 2, cex = 1.15)
     mtext(labs_l[i], side = 3, adj = 0, line = 0.2, at = xl_t[1] + strwidth("A  ", font = 2, cex = 1.15), font = 2, cex = 0.98)
-    row_legend("topright", c(expression(sqrt(U)), c("~1.2-Myr cycle", "~2.4-Myr cycle")[i]), c("grey70", long_cols[i]), lwds = c(0.8, 1.8),
-        frac_y = 0.86)
+    u <- par("usr")
+    legend(u[2] + 0.012 * diff(u[1:2]), mean(u[3:4]), yjust = 0.5,
+        legend = c(expression(sqrt(U)), c("~1.2-Myr cycle", "~2.4-Myr cycle")[i]),
+        col = c("grey70", long_cols[i]), lwd = c(0.8, 1.8), bty = "n", xpd = NA,
+        seg.len = 1.5, x.intersp = 0.5, y.intersp = 1.25, cex = 0.92)
   }
   ndc_bot <- par("fig")[3]
   text(grconvertX(0.012, "ndc", "user"), grconvertY((ndc_top + ndc_bot) / 2, "ndc", "user"),
