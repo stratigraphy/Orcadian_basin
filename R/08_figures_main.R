@@ -540,7 +540,7 @@ make_figure("Fig03_crossplots", 148, function() {
   yy[nu] <- 0.75
   par(mar = c(3.1, 6.8, 2.8, 0.9))
   plot(NA, xlim = c(0, 100), ylim = c(0.15, nu + 0.55), xaxs = "i", yaxs = "i", yaxt = "n", xlab = "", ylab = "")
-  title(xlab = "Share of gamma-ray variance (%)", line = 1.8)
+  title(xlab = "Contribution to total GR signal (%)", line = 1.8)
   bh <- 0.58
   for (j in seq_len(nu)) {
     p_u <- u_var_pct[j]
@@ -548,22 +548,22 @@ make_figure("Fig03_crossplots", 148, function() {
     rect(0, yy[j] - bh / 2, p_u, yy[j] + bh / 2, col = "#b2182b", border = "white", lwd = 0.6)
     rect(p_u, yy[j] - bh / 2, 100, yy[j] + bh / 2, col = "grey84", border = "white", lwd = 0.6)
     if (p_u >= 18) {
-      text(p_u / 2, yy[j], sprintf("%.0f%%", p_u), col = "white", font = 2, cex = 0.88)
+      text(p_u / 2, yy[j], sprintf("%.0f%%", p_u), col = "white", font = 2, cex = 0.86)
     } else {
-      text(p_u + 2, yy[j], sprintf("%.0f%%", p_u), col = "#b2182b", adj = c(0, 0.5), font = 2, cex = 0.85)
+      text(p_u + 1.8, yy[j], sprintf("%.0f%%", p_u), col = "#b2182b", adj = c(0, 0.5), font = 2, cex = 0.84)
     }
-    if (p_c >= 18) {
-      text(p_u + p_c / 2, yy[j], sprintf("%.0f%%", p_c), col = "grey20", font = 1, cex = 0.85)
+    if (p_c >= 15) {
+      text(p_u + p_c / 2, yy[j], sprintf("%.0f%%", p_c), col = "grey20", font = 1, cex = 0.84)
     }
   }
   abline(h = 1.38, lty = 3, col = "grey45", lwd = 0.8)
   axis(2, at = yy, labels = u_labs, las = 1, tick = FALSE, cex.axis = 0.9)
   # Legend above panel B
   u <- par("usr")
-  legend(u[1], u[4] + 0.02 * diff(u[3:4]),
-      legend = c("Uranium (GR \u2212 CGR)", "Detrital CGR (Th + K)"),
+  legend(u[1] - 4, u[4] + 0.02 * diff(u[3:4]),
+      legend = c("Uranium (U)", "Th + K (detrital CGR)"),
       fill = c("#b2182b", "grey84"), border = "grey40",
-      horiz = TRUE, bty = "n", xpd = NA, cex = 0.85, x.intersp = 0.45, yjust = 0)
+      horiz = TRUE, bty = "n", xpd = NA, cex = 0.84, x.intersp = 0.4, yjust = 0)
   box()
   plab("B")
   # C (bottom-left): Th/U vs Th/K (clay mineralogy and redox regimes)
