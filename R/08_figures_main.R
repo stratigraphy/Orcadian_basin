@@ -848,7 +848,7 @@ t_bands <- data.frame(lo = c(1900, 1000, 305, 160, 60, 25.6, 12.4), hi = c(3200,
     stringsAsFactors = FALSE)
 t_ylim <- log2(c(5, 4096))
 t_at <- c(5, 10, 20, 40, 100, 200, 405, 1200, 2400)
-cwt_time_panel <- function(w, letter, name = NULL, band_labels = TRUE, lab_x = 0.045) {
+cwt_time_panel <- function(w, letter, name = NULL, band_labels = TRUE, lab_x = 0.045, lab_cex = 1) {
   zl <- scalogram_img(w, ylim = t_ylim, xlim = xl_t, xaxt = "n")
   axis(2, at = log2(t_at), labels = t_at)
   title(ylab = "Period (kyr)", line = 2.6)
@@ -857,7 +857,7 @@ cwt_time_panel <- function(w, letter, name = NULL, band_labels = TRUE, lab_x = 0
         col = adjustcolor("white", 0.6), lty = 3, lwd = 0.7)
     if (band_labels) {
       text(xl_t[1] + lab_x * diff(xl_t), log2(sqrt(t_bands$lo[j] * t_bands$hi[j])), t_bands$lab[j], col = "white", adj = c(0, 0.5),
-          font = 2)
+          font = 2, cex = lab_cex)
     }
   }
   abline(v = b_t[c("flag", "sst", "Orcadia")], lty = 3, col = "white", lwd = 0.9)
@@ -1027,13 +1027,13 @@ make_figure("FigS08_cwt_accessory", 226, function() {
   strat_panel(b_t, xl_t)
   for (i in seq_len(n)) {
     par(mar = c(if (i == n) { 0.3 } else { 0.7 }, 5.2, 1.15, 0))
-    zl <- cwt_time_panel(acc_wt[[i]], LETTERS[i], acc_list[[i]]$name, band_labels = FALSE)
+    zl <- cwt_time_panel(acc_wt[[i]], LETTERS[i], acc_list[[i]]$name, band_labels = TRUE, lab_cex = 0.78)
     if (i == n) {
       axis(1)
       mtext("Time (kyr; floating, 0 = top of the record)", side = 1, line = 1.7)
     }
     par(mar = c(if (i == n) { 0.3 } else { 0.7 }, 0, 1.15, 0))
-    power_panel(acc_wt[[i]], xaxis = (i == n), zl = zl, band_lab = TRUE)
+    power_panel(acc_wt[[i]], xaxis = (i == n), zl = zl, band_lab = FALSE)
   }
 })
 
