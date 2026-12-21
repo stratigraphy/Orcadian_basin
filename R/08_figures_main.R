@@ -523,7 +523,7 @@ make_figure("Fig03_crossplots", 148, function() {
       sprintf("GR variance explained:\n  U: %.0f%% (R\u00b2 = %.2f)\n  CGR (Th+K): %.0f%%",
           r2_u, r2_u / 100, r2_cgr),
       adj = c(0, 1), cex = 0.88)
-  plab("A")
+  mtext("A", side = 3, adj = 0, line = 0.35, font = 2, cex = 1.15)
   # B (top-right): Single 100% stacked horizontal bar per formation (U vs CGR share of GR variance)
   D <- L[ok_gu, ]
   D$gr_u <- pmax(D$GR - D$CGR, 0)
@@ -560,12 +560,12 @@ make_figure("Fig03_crossplots", 148, function() {
   axis(2, at = yy, labels = u_labs, las = 1, tick = FALSE, cex.axis = 0.9)
   # Legend above panel B
   u <- par("usr")
-  legend(u[1] - 4, u[4] + 0.02 * diff(u[3:4]),
+  legend(u[1] + 8, u[4] + 0.02 * diff(u[3:4]),
       legend = c("Uranium (U)", "Th + K (detrital CGR)"),
       fill = c("#b2182b", "grey84"), border = "grey40",
-      horiz = TRUE, bty = "n", xpd = NA, cex = 0.84, x.intersp = 0.4, yjust = 0)
+      horiz = TRUE, bty = "n", xpd = NA, cex = 0.82, x.intersp = 0.35, yjust = 0)
   box()
-  plab("B")
+  mtext("B", side = 3, adj = 0, line = 0.35, font = 2, cex = 1.15)
   # C (bottom-left): Th/U vs Th/K (clay mineralogy and redox regimes)
   par(mar = c(3.1, 3.6, 2.2, 0.9))
   plot(L$ThU[o], (L$Th / L$K)[o], log = "xy", pch = 16, cex = 0.42, col = ptc[o], xlim = c(0.3, 100),
@@ -583,7 +583,7 @@ make_figure("Fig03_crossplots", 148, function() {
   text(95, sqrt(c(50 * 28, 28 * 12, 12 * 3.5, 3.5 * 2, 2 * 0.5)),
       c("heavy Th minerals", "kaolinite", "mixed-layer clay", "illite", "micas, glauconite, feldspar"),
       adj = c(1, 0.5), col = "grey20", cex = 0.88)
-  plab("C")
+  mtext("C", side = 3, adj = 0, line = 0.35, font = 2, cex = 1.15)
   # D (bottom-right): CGR vs authigenic U
   par(mar = c(3.1, 3.6, 2.2, 0.9))
   plot(L$CGR[o], L$Uauth[o], pch = 16, cex = 0.42, col = ptc[o], ylim = c(-6, 20), xlab = "", ylab = "")
@@ -595,7 +595,7 @@ make_figure("Fig03_crossplots", 148, function() {
   bg_text(u[2] - 0.015 * diff(u[1:2]), 0.3, "detrital background", adj = c(1, 0), cex = 0.88)
   bg_text(u[1] + 0.025 * diff(u[1:2]), u[4] - 0.08 * diff(u[3:4]),
       sprintf("%.0f%% of samples > 0 ppm (clipped at 20 ppm)", 100 * xp$uauth_pos), adj = c(0, 1), cex = 0.88)
-  plab("D")
+  mtext("D", side = 3, adj = 0, line = 0.35, font = 2, cex = 1.15)
   par(mar = c(0, 0, 0, 0))
   plot.new()
   legend("center", c(fm_names, "formation median"), pch = c(rep(16, 5), 21), col = c(fm_col, "black"),
