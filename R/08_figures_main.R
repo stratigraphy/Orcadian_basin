@@ -852,17 +852,25 @@ long_am_405  <- taner(f405_env_h, flow = 1 / 3200, fhigh = 1 / 1900, roll = 10^1
 
 make_figure("FigS06_long_cycles", 180, function() {
   layout(matrix(1:5, 5), heights = c(0.54, 1.05, 1.05, 1.05, 1.18))
-  par(oma = c(2.6, 0, 0, 9.2))
+  par(oma = c(2.6, 0, 0, 12.8))
   par(mar = c(0.25, 4.6, 1.4, 0.2))
   strat_panel(b_t, xl_t)
   zU <- zsc(FU$x[, 2])
   yl_u <- range(zU, na.rm = TRUE)
   yl_u <- yl_u + c(-0.06, 0.06) * diff(yl_u)
   am_ex <- 10
+  am_y0 <- 5.5
   side_leg <- function(labs, cols, lwds, ltys = 1) {
     u <- par("usr")
-    legend(u[2] + 0.012 * diff(u[1:2]), mean(u[3:4]), yjust = 0.5, legend = labs, col = cols, lwd = lwds, lty = ltys,
+    x_in <- grconvertX(u[2], "user", "inches")
+    x_leg <- grconvertX(x_in + 0.58, "inches", "user")
+    legend(x_leg, mean(u[3:4]), yjust = 0.5, legend = labs, col = cols, lwd = lwds, lty = ltys,
         bty = "n", xpd = NA, seg.len = 1.4, x.intersp = 0.5, y.intersp = 1.25, cex = 0.88)
+  }
+  am_axis4 <- function(col_ax) {
+    tks <- c(-0.2, 0, 0.2)
+    axis(4, at = am_y0 + am_ex * tks, labels = sprintf("%.1f", tks),
+        col = col_ax, col.ticks = col_ax, col.axis = col_ax, lwd = 0.9)
   }
   pnl_s6 <- function(L, ttl, last = FALSE) {
     par(mar = c(if (last) { 0.3 } else { 0.35 }, 4.6, 1.2, 0.2))
@@ -880,33 +888,40 @@ make_figure("FigS06_long_cycles", 180, function() {
   lines(long_f[[2]][, 1], 7.5 + long_f[[2]][, 2] / sd_U, col = cc[["e100"]], lwd = 1.9)
   side_leg(c(expression(sqrt(U)), "~1.2-Myr (+4.5\u03c3)", "~2.4-Myr (+7.5\u03c3)"),
       c("grey28", cc[["obl"]], cc[["e100"]]), c(0.95, 1.9, 1.9))
-  # B: obliquity, its Hilbert envelope and the ~1.2-Myr cycle extracted from that envelope (exaggerated x10, shifted up)
+  # B: obliquity, its Hilbert envelope and the ~1.2-Myr cycle extracted from that envelope (right-hand scale)
   pnl_s6("B", "Obliquity, Hilbert envelope and ~1.2-Myr AM (1.0-1.55 Myr)")
-  abline(h = 5.5, col = "grey82", lty = 3, lwd = 0.6)
+  ndc_am_top <- par("fig")[4]
+  abline(h = am_y0, col = "grey82", lty = 3, lwd = 0.6)
   lines(FU$obl[, 1], FU$obl[, 2] / sd_U, col = adjustcolor(cc[["obl"]], 0.75), lwd = 0.55)
   lines(FU$obl_h[, 1], FU$obl_h[, 2] / sd_U, col = "black", lwd = 0.95)
-  lines(long_am_obl[, 1], 5.5 + am_ex * long_am_obl[, 2] / sd_U, col = cc[["obl"]], lwd = 2.0)
-  side_leg(c(expression(sqrt(U)), "obliquity", "Hilbert env.", "~1.2-Myr AM", "(\u00d710, +5.5\u03c3)"),
+  lines(long_am_obl[, 1], am_y0 + am_ex * long_am_obl[, 2] / sd_U, col = cc[["obl"]], lwd = 2.0)
+  am_axis4(cc[["obl"]])
+  side_leg(c(expression(sqrt(U)), "obliquity", "Hilbert env.", "~1.2-Myr AM", "(right axis)"),
       c("grey28", adjustcolor(cc[["obl"]], 0.85), "black", cc[["obl"]], NA), c(0.95, 0.8, 0.95, 2.0, NA))
-  # C: ~100-kyr eccentricity, its Hilbert envelope and the ~2.4-Myr cycle extracted from that envelope (exaggerated x10, shifted up)
+  # C: ~100-kyr eccentricity, its Hilbert envelope and the ~2.4-Myr cycle extracted from that envelope (right-hand scale)
   pnl_s6("C", "~100-kyr eccentricity, Hilbert envelope and ~2.4-Myr AM (1.9-3.2 Myr)")
-  abline(h = 5.5, col = "grey82", lty = 3, lwd = 0.6)
+  abline(h = am_y0, col = "grey82", lty = 3, lwd = 0.6)
   lines(FU$f100[, 1], FU$f100[, 2] / sd_U, col = adjustcolor(cc[["e100"]], 0.75), lwd = 0.7)
   lines(FU$f100_h[, 1], FU$f100_h[, 2] / sd_U, col = "black", lwd = 0.95)
-  lines(long_am_100[, 1], 5.5 + am_ex * long_am_100[, 2] / sd_U, col = cc[["e100"]], lwd = 2.0)
-  side_leg(c(expression(sqrt(U)), "~100-kyr ecc.", "Hilbert env.", "~2.4-Myr AM", "(\u00d710, +5.5\u03c3)"),
+  lines(long_am_100[, 1], am_y0 + am_ex * long_am_100[, 2] / sd_U, col = cc[["e100"]], lwd = 2.0)
+  am_axis4(cc[["e100"]])
+  side_leg(c(expression(sqrt(U)), "~100-kyr ecc.", "Hilbert env.", "~2.4-Myr AM", "(right axis)"),
       c("grey28", adjustcolor(cc[["e100"]], 0.85), "black", cc[["e100"]], NA), c(0.95, 0.9, 0.95, 2.0, NA))
-  # D: 405-kyr eccentricity, its Hilbert envelope and the ~2.4-Myr cycle extracted from that envelope (exaggerated x10, shifted up)
+  # D: 405-kyr eccentricity, its Hilbert envelope and the ~2.4-Myr cycle extracted from that envelope (right-hand scale)
   pnl_s6("D", "405-kyr eccentricity, Hilbert envelope and ~2.4-Myr AM (1.9-3.2 Myr)", last = TRUE)
-  abline(h = 5.5, col = "grey82", lty = 3, lwd = 0.6)
+  abline(h = am_y0, col = "grey82", lty = 3, lwd = 0.6)
   lines(FU$f405[, 1], FU$f405[, 2] / sd_U, col = adjustcolor(cc[["e405"]], 0.75), lwd = 0.9)
   lines(f405_env_h[, 1], f405_env_h[, 2] / sd_U, col = "black", lwd = 0.95)
-  lines(long_am_405[, 1], 5.5 + am_ex * long_am_405[, 2] / sd_U, col = cc[["e405"]], lwd = 2.0)
-  side_leg(c(expression(sqrt(U)), "405-kyr ecc.", "Hilbert env.", "~2.4-Myr AM", "(\u00d710, +5.5\u03c3)"),
+  lines(long_am_405[, 1], am_y0 + am_ex * long_am_405[, 2] / sd_U, col = cc[["e405"]], lwd = 2.0)
+  am_axis4(cc[["e405"]])
+  side_leg(c(expression(sqrt(U)), "405-kyr ecc.", "Hilbert env.", "~2.4-Myr AM", "(right axis)"),
       c("grey28", adjustcolor(cc[["e405"]], 0.85), "black", cc[["e405"]], NA), c(0.95, 1.0, 0.95, 2.0, NA))
   ndc_bot <- par("fig")[3]
   text(grconvertX(0.014, "ndc", "user"), grconvertY((ndc_top + ndc_bot) / 2, "ndc", "user"),
       expression("Standardised amplitude (" * sigma * " of " * sqrt(U) * ")"), srt = 90, xpd = NA)
+  x_axr <- grconvertX(grconvertX(par("usr")[2], "user", "inches") + 0.44, "inches", "user")
+  text(x_axr, grconvertY((ndc_am_top + ndc_bot) / 2, "ndc", "user"),
+      expression("Hilbert-envelope AM amplitude (" * sigma * " of " * sqrt(U) * ")"), srt = 90, xpd = NA)
   mtext("Time (kyr; floating, 0 = top of the record)", side = 1, line = 1.7)
 })
 
