@@ -500,11 +500,11 @@ make_figure("Fig03_crossplots", 148, function() {
   ui <- as.integer(L$unit)
   o <- c(sample(which(!(ui %in% c(2, 5)))), sample(which(ui %in% c(2, 5))))
   ptc <- adjustcolor(fm_col[ui], 0.55)
-  med_pt <- function(xv, yv) {
-    for (j in seq_along(fm_names)) {
+  med_pt <- function(xv, yv, ord = seq_along(fm_names)) {
+    for (j in ord) {
       s <- ui == j
       points(median(xv[s], na.rm = TRUE), median(yv[s], na.rm = TRUE),
-          pch = 21, bg = fm_col[j], col = "black", cex = 1.75, lwd = 0.95)
+          pch = 21, bg = fm_col[j], col = "black", cex = 1.35, lwd = 0.85)
     }
   }
   # A (top-left): Total gamma ray vs uranium, showing U as the main carrier of GR variance
@@ -578,7 +578,7 @@ make_figure("Fig03_crossplots", 148, function() {
   fld <- c(28, 12, 3.5, 2)
   abline(h = fld, lty = c(2, 2, 1, 2), lwd = c(0.7, 0.7, 1.3, 0.7), col = "grey25")
   abline(v = c(2, 7), lty = 3, col = "grey25", lwd = 0.9)
-  med_pt(L$ThU, L$Th / L$K)
+  med_pt(L$ThU, L$Th / L$K, ord = c(1, 2, 4, 5, 3))
   text(c(0.78, 3.75, 26), 50, c("fixed U", "mixed", "leached U"), adj = c(0.5, -0.4), xpd = NA, font = 2, cex = 0.92)
   text(95, sqrt(c(50 * 28, 28 * 12, 12 * 3.5, 3.5 * 2, 2 * 0.5)),
       c("heavy Th minerals", "kaolinite", "mixed-layer clay", "illite", "micas, glauconite, feldspar"),
