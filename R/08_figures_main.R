@@ -881,7 +881,7 @@ make_figure("FigS06_long_cycles", 180, function() {
     mtext(ttl, side = 3, adj = 0, line = 0.2, at = xl_t[1] + strwidth("A  ", font = 2, cex = 1.15), font = 2, cex = 0.96)
   }
   # A: directly extracted ~1.2- and ~2.4-Myr filters of sqrt(U) in the same plot, vertically separated (unrescaled)
-  pnl_s6("A", "~1.2- and ~2.4-Myr cycles directly from \u221aU (unrescaled, vertically offset)")
+  pnl_s6("A", "~1.2- and ~2.4-Myr cycles from \u221aU")
   ndc_top <- par("fig")[4]
   abline(h = c(4.5, 7.5), col = "grey82", lty = 3, lwd = 0.6)
   lines(long_f[[1]][, 1], 4.5 + long_f[[1]][, 2] / sd_U, col = cc[["obl"]], lwd = 1.9)
@@ -889,7 +889,7 @@ make_figure("FigS06_long_cycles", 180, function() {
   side_leg(c(expression(sqrt(U)), "~1.2-Myr (+4.5\u03c3)", "~2.4-Myr (+7.5\u03c3)"),
       c("grey28", cc[["obl"]], cc[["e100"]]), c(0.95, 1.9, 1.9))
   # B: obliquity, its Hilbert envelope and the ~1.2-Myr cycle extracted from that envelope (right-hand scale)
-  pnl_s6("B", "Obliquity, Hilbert envelope and ~1.2-Myr AM (1.0-1.55 Myr)")
+  pnl_s6("B", "Obliquity, Hilbert envelope and ~1.2-Myr AM")
   ndc_am_top <- par("fig")[4]
   abline(h = am_y0, col = "grey82", lty = 3, lwd = 0.6)
   lines(FU$obl[, 1], FU$obl[, 2] / sd_U, col = adjustcolor(cc[["obl"]], 0.75), lwd = 0.55)
@@ -899,7 +899,7 @@ make_figure("FigS06_long_cycles", 180, function() {
   side_leg(c(expression(sqrt(U)), "obliquity", "Hilbert env.", "~1.2-Myr AM", "(right axis)"),
       c("grey28", adjustcolor(cc[["obl"]], 0.85), "black", cc[["obl"]], NA), c(0.95, 0.8, 0.95, 2.0, NA))
   # C: ~100-kyr eccentricity, its Hilbert envelope and the ~2.4-Myr cycle extracted from that envelope (right-hand scale)
-  pnl_s6("C", "~100-kyr eccentricity, Hilbert envelope and ~2.4-Myr AM (1.9-3.2 Myr)")
+  pnl_s6("C", "~100-kyr eccentricity, Hilbert envelope and ~2.4-Myr AM")
   abline(h = am_y0, col = "grey82", lty = 3, lwd = 0.6)
   lines(FU$f100[, 1], FU$f100[, 2] / sd_U, col = adjustcolor(cc[["e100"]], 0.75), lwd = 0.7)
   lines(FU$f100_h[, 1], FU$f100_h[, 2] / sd_U, col = "black", lwd = 0.95)
@@ -908,7 +908,7 @@ make_figure("FigS06_long_cycles", 180, function() {
   side_leg(c(expression(sqrt(U)), "~100-kyr ecc.", "Hilbert env.", "~2.4-Myr AM", "(right axis)"),
       c("grey28", adjustcolor(cc[["e100"]], 0.85), "black", cc[["e100"]], NA), c(0.95, 0.9, 0.95, 2.0, NA))
   # D: 405-kyr eccentricity, its Hilbert envelope and the ~2.4-Myr cycle extracted from that envelope (right-hand scale)
-  pnl_s6("D", "405-kyr eccentricity, Hilbert envelope and ~2.4-Myr AM (1.9-3.2 Myr)", last = TRUE)
+  pnl_s6("D", "405-kyr eccentricity, Hilbert envelope and ~2.4-Myr AM", last = TRUE)
   abline(h = am_y0, col = "grey82", lty = 3, lwd = 0.6)
   lines(FU$f405[, 1], FU$f405[, 2] / sd_U, col = adjustcolor(cc[["e405"]], 0.75), lwd = 0.9)
   lines(f405_env_h[, 1], f405_env_h[, 2] / sd_U, col = "black", lwd = 0.95)
