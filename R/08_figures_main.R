@@ -837,43 +837,71 @@ power_panel <- function(w, letter = NULL, xaxis = TRUE, zl = NULL, band_lab = FA
   }
 }
 
-# Supplementary Fig. 6: ~1.2- and ~2.4-Myr cycles band-pass filtered from the tuned square-root uranium record ####
+# Supplementary Fig. 6: ~1.2- and ~2.4-Myr cycles band-pass filtered from the tuned square-root uranium record
+# and from the corresponding orbital amplitude envelopes (obliquity for ~1.2 Myr; ~100-kyr and 405-kyr eccentricity for ~2.4 Myr) ####
 # Taner filters on the bands of the mean-power peaks (1.0-1.55 and 1.9-3.2 Myr); shown without an astronomical
 # attribution, because the record spans at most ~4 and ~2.7 such cycles
-long_f <- list(taner(FU$x, flow = 1 / 1550, fhigh = 1 / 1000, roll = 10^10, xmax = 1 / 500, addmean = FALSE,
-    genplot = FALSE, verbose = FALSE), taner(FU$x, flow = 1 / 3200, fhigh = 1 / 1900, roll = 10^10, xmax = 1 / 500,
-    addmean = FALSE, genplot = FALSE, verbose = FALSE))
-make_figure("FigS06_long_cycles", 130, function() {
-  layout(matrix(1:3, 3), heights = c(0.56, 1.05, 1.18))
-  par(oma = c(2.6, 0, 0, 7.6))
-  par(mar = c(0.25, 5.2, 1.4, 0.2))
+f405_env_h <- hilbert(FU$f405, genplot = FALSE, verbose = FALSE)
+long_f <- list(
+  taner(FU$x, flow = 1 / 1550, fhigh = 1 / 1000, roll = 10^10, xmax = 1 / 500, addmean = FALSE, genplot = FALSE, verbose = FALSE),
+  taner(FU$x, flow = 1 / 3200, fhigh = 1 / 1900, roll = 10^10, xmax = 1 / 500, addmean = FALSE, genplot = FALSE, verbose = FALSE)
+)
+long_am_obl  <- taner(FU$obl_h,  flow = 1 / 1550, fhigh = 1 / 1000, roll = 10^10, xmax = 1 / 500, addmean = FALSE, genplot = FALSE, verbose = FALSE)
+long_am_100  <- taner(FU$f100_h, flow = 1 / 3200, fhigh = 1 / 1900, roll = 10^10, xmax = 1 / 500, addmean = FALSE, genplot = FALSE, verbose = FALSE)
+long_am_405  <- taner(f405_env_h, flow = 1 / 3200, fhigh = 1 / 1900, roll = 10^10, xmax = 1 / 500, addmean = FALSE, genplot = FALSE, verbose = FALSE)
+
+make_figure("FigS06_long_cycles", 136, function() {
+  layout(matrix(1:3, 3), heights = c(0.54, 1.08, 1.2))
+  par(oma = c(2.6, 0, 0, 12.6))
+  par(mar = c(0.25, 4.6, 1.4, 0.2))
   strat_panel(b_t, xl_t)
-  # sqrt(U) standardised and the filters in the same units (standard deviations of sqrt(U)), without rescaling
   zU <- zsc(FU$x[, 2])
-  s6_yl <- range(c(zU, long_f[[1]][, 2] / sd_U, long_f[[2]][, 2] / sd_U))
-  s6_yl <- s6_yl + c(-0.05, 0.05) * diff(s6_yl)
+  s6_yl <- range(zU, na.rm = TRUE)
+  s6_yl <- s6_yl + c(-0.06, 0.06) * diff(s6_yl)
   labs_l <- c("~1.2-Myr cycle (1.0-1.55 Myr)", "~2.4-Myr cycle (1.9-3.2 Myr)")
+  f_yls <- list(c(-0.28, 0.28), c(-0.22, 0.22))
   for (i in 1:2) {
-    par(mar = c(if (i == 2) { 0.3 } else { 0.35 }, 5.2, 1.25, 0.2))
+    par(mar = c(if (i == 2) { 0.3 } else { 0.35 }, 4.6, 1.25, 0.2))
     if (i == 1) {
       ndc_top <- par("fig")[4]
     }
-    plot(NA, xlim = xl_t, ylim = s6_yl, xaxs = "i", xaxt = if (i == 2) { "s" } else { "n" }, xlab = "",
-        ylab = "")
+    plot(NA, xlim = xl_t, ylim = s6_yl, xaxs = "i", xaxt = if (i == 2) { "s" } else { "n" }, xlab = "", ylab = "")
     bounds_v(b_t, col = "grey55")
-    lines(FU$x[, 1], zU, col = "grey70", lwd = 0.35)
-    lines(long_f[[i]][, 1], long_f[[i]][, 2] / sd_U, col = long_cols[i], lwd = 1.8)
+    lines(FU$x[, 1], zU, col = "grey45", lwd = 0.65)
     mtext(c("A", "B")[i], side = 3, adj = 0, line = 0.2, font = 2, cex = 1.15)
     mtext(labs_l[i], side = 3, adj = 0, line = 0.2, at = xl_t[1] + strwidth("A  ", font = 2, cex = 1.15), font = 2, cex = 0.98)
+    par(new = TRUE)
+    plot(NA, xlim = xl_t, ylim = f_yls[[i]], xaxs = "i", axes = FALSE, xlab = "", ylab = "")
+    abline(h = 0, col = "grey80", lty = 3, lwd = 0.6)
+    lines(long_f[[i]][, 1], long_f[[i]][, 2] / sd_U, col = "grey15", lwd = 1.8)
+    if (i == 1) {
+      lines(long_am_obl[, 1], long_am_obl[, 2] / sd_U, col = cc[["obl"]], lwd = 1.7, lty = 2)
+      axis(4, at = c(-0.2, -0.1, 0, 0.1, 0.2), col.axis = "grey15")
+      leg_txt <- c(expression(sqrt(U) ~ "(left axis)"), "from" ~ sqrt(U), "from obliquity env.")
+      leg_col <- c("grey45", "grey15", cc[["obl"]])
+      leg_lwd <- c(0.9, 1.8, 1.7)
+      leg_lty <- c(1, 1, 2)
+    } else {
+      lines(long_am_100[, 1], long_am_100[, 2] / sd_U, col = cc[["e100"]], lwd = 1.7, lty = 2)
+      lines(long_am_405[, 1], long_am_405[, 2] / sd_U, col = cc[["e405"]], lwd = 1.7, lty = 3)
+      axis(4, at = c(-0.2, -0.1, 0, 0.1, 0.2), col.axis = "grey15")
+      leg_txt <- c(expression(sqrt(U) ~ "(left axis)"), "from" ~ sqrt(U), "from ~100-kyr env.", "from 405-kyr env.")
+      leg_col <- c("grey45", "grey15", cc[["e100"]], cc[["e405"]])
+      leg_lwd <- c(0.9, 1.8, 1.7, 1.7)
+      leg_lty <- c(1, 1, 2, 3)
+    }
     u <- par("usr")
-    legend(u[2] + 0.012 * diff(u[1:2]), mean(u[3:4]), yjust = 0.5,
-        legend = c(expression(sqrt(U)), c("~1.2-Myr cycle", "~2.4-Myr cycle")[i]),
-        col = c("grey70", long_cols[i]), lwd = c(0.8, 1.8), bty = "n", xpd = NA,
-        seg.len = 1.5, x.intersp = 0.5, y.intersp = 1.25, cex = 0.92)
+    x_in <- grconvertX(u[2], "user", "inches")
+    x_leg <- grconvertX(x_in + 0.56, "inches", "user")
+    legend(x_leg, mean(u[3:4]), yjust = 0.5, legend = leg_txt, col = leg_col, lwd = leg_lwd, lty = leg_lty,
+        bty = "n", xpd = NA, seg.len = 1.5, x.intersp = 0.5, y.intersp = 1.3, cex = 0.9)
   }
   ndc_bot <- par("fig")[3]
-  text(grconvertX(0.012, "ndc", "user"), grconvertY((ndc_top + ndc_bot) / 2, "ndc", "user"),
-      expression("Standardised amplitude (" * sigma * ")"), srt = 90, xpd = NA)
+  text(grconvertX(0.014, "ndc", "user"), grconvertY((ndc_top + ndc_bot) / 2, "ndc", "user"),
+      expression("Standardised " * sqrt(U) * " (" * sigma * ")"), srt = 90, xpd = NA)
+  x_axr <- grconvertX(grconvertX(par("usr")[2], "user", "inches") + 0.44, "inches", "user")
+  text(x_axr, grconvertY((ndc_top + ndc_bot) / 2, "ndc", "user"),
+      expression("Filtered amplitude (" * sigma * " of " * sqrt(U) * ")"), srt = 90, xpd = NA)
   mtext("Time (kyr; floating, 0 = top of the record)", side = 1, line = 1.7)
 })
 
