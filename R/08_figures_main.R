@@ -1220,13 +1220,13 @@ make_figure("Fig07_precession_k", 128, function() {
   plab("B", "19.5-23.5 kyr window")
 })
 
-# Fig. 9: The two event intervals on the same time scale, with the power shares of the astronomical cycles (G) ####
+# Fig. 8 (file Fig09_events): The two event intervals on the same time scale, with physical units, dual y-axes in D-F, and right-side legends ####
 make_figure("Fig09_events", 218, function() {
   ivs <- list(c(0, b_t[["Orcadia"]]), c(t_kac, max(URAN_time[, 1])))
   wd <- c(diff(ivs[[1]]), diff(ivs[[2]]))
-  rows <- c(0.5, 0.72, 0.72, 0.95, 0.85, 0.85, 1.05)
+  rows <- c(0.5, 0.78, 0.78, 0.92, 0.88, 0.88, 1.02)
   layout(matrix(seq_len(2 * length(rows)), ncol = 2), widths = wd / sum(wd), heights = rows)
-  par(oma = c(2.8, 4.4, 2.2, 1.4))
+  par(oma = c(2.8, 4.6, 3.2, 10.6))
   dt_bp <- median(diff(bp$t))
   rmb <- function(v) runm(v, round(100 / dt_bp))
   bp_s <- data.frame(t = bp$t, prec = rmb(bp$prec), obl = rmb(bp$obl))
@@ -1239,91 +1239,125 @@ make_figure("Fig09_events", 218, function() {
     u <- par("usr")
     rect(hs$t0, u[3], hs$t1, u[4], col = hi_col, border = NA)
   }
-  zU <- function(x) (x - mean(FU$x[, 2])) / sd(FU$x[, 2])
-  zK <- function(x) (x - mean(FTK$x[, 2])) / sd(FTK$x[, 2])
-  nz <- function(f) f[, 2] / sd_U
-  ttl <- c("Eday Group (Taghanic Crisis: Eday Marl)", "Ka\u010d\u00e1k Event: lower Orcadia interval (below 3138 m)")
+  u_rng <- c(0, 10.6)
+  map_u <- function(v, yl) yl[1] + (v - u_rng[1]) / diff(u_rng) * diff(yl)
+  right_u_axis <- function(yl) {
+    tks <- c(0, 5, 10)
+    axis(4, at = map_u(tks, yl), labels = tks, col = "grey45", col.ticks = "grey45", col.axis = "grey45", lwd = 0.8)
+  }
+  side_leg8 <- function(labs, cols, lwds = NULL, fills = NULL, ltys = 1, dx_in = 0.48) {
+    u <- par("usr")
+    x_in <- grconvertX(u[2], "user", "inches")
+    x_leg <- grconvertX(x_in + dx_in, "inches", "user")
+    if (!is.null(fills)) {
+      legend(x_leg, mean(u[3:4]), yjust = 0.5, legend = labs, fill = fills, border = "grey40",
+          bty = "n", xpd = NA, cex = 0.86, y.intersp = 1.18)
+    } else {
+      legend(x_leg, mean(u[3:4]), yjust = 0.5, legend = labs, col = cols, lwd = lwds, lty = ltys,
+          bty = "n", xpd = NA, seg.len = 1.35, x.intersp = 0.45, y.intersp = 1.2, cex = 0.86)
+    }
+  }
+  ttl <- c("Eday Group\n(Taghanic Crisis: Eday Marl)", "Ka\u010d\u00e1k Event\n(lower Orcadia interval, <3138 m)")
+  yl_d <- c(-2.1, 2.3)
+  yl_e <- c(-1.05, 1.15)
+  yl_f <- c(-1.35, 1.45)
   for (ci in 1:2) {
     lim <- ivs[[ci]]
     first <- ci == 1
-    pnl <- function(yl, lab, L, title, xaxt = "n") {
-      par(mar = c(0.3, if (first) { 0 } else { 0.6 }, 0.3, if (first) { 0.6 } else { 0 }))
-      plot(NA, xlim = lim, ylim = yl, xaxs = "i", xaxt = xaxt, yaxt = if (first && yl[2] != 128) { "s" } else { "n" },
-          xlab = "", ylab = "")
+    pnl <- function(yl, lab, L, title, xaxt = "n", yat = NULL) {
+      par(mar = c(0.3, if (first) { 0 } else { 0.55 }, 0.3, if (first) { 0.55 } else { 0 }))
+      plot(NA, xlim = lim, ylim = yl, xaxs = "i", xaxt = xaxt,
+          yaxt = if (first && is.null(yat)) { "s" } else { "n" }, xlab = "", ylab = "")
+      if (first && !is.null(yat)) {
+        axis(2, at = yat)
+      }
       shade()
       abline(v = b_t[c("flag", "sst", "Orcadia")], lty = 3, col = "grey40", lwd = 0.8)
       if (!first) {
         abline(v = b_t[["AFB"]], col = afb_col, lwd = 1.2)
       }
       if (first) {
-        mtext(lab, side = 2, line = 2.4, las = 0)
+        mtext(lab, side = 2, line = 2.5, las = 0)
         plab(L, title, inside = TRUE)
       }
       box()
     }
-    par(mar = c(0.3, if (first) { 0 } else { 0.6 }, 0.3, if (first) { 0.6 } else { 0 }))
+    par(mar = c(0.3, if (first) { 0 } else { 0.55 }, 0.3, if (first) { 0.55 } else { 0 }))
     strat_panel(b_t, lim, labels = first)
     u <- par("usr")
-    ctext(mean(lim), u[4] + 0.42 * diff(u[3:4]), ttl[ci], font = 2, cex = 1.1)
+    ctext(mean(lim), u[4] + 0.38 * diff(u[3:4]), ttl[ci], font = 2, cex = 0.98)
     if (first) {
       text(u[1] - 0.2 * diff(u[1:2]), u[4], "A", font = 2, cex = 1.15, adj = c(0, 0), xpd = NA)
     }
     uu <- in_lim(FU$x, lim)
     ttl_u <- expression(bold("Uranium (") * bold(sqrt(U)) * bold(")"))
-    pnl(c(-2.5, 11), expression("Standardised (" * sigma * ")"), "B", ttl_u)
-    lines(uu[, 1], zU(uu[, 2]), col = "black", lwd = 0.6)
+    pnl(u_rng, expression(sqrt(U) ~ "(" * sqrt(ppm) * ")"), "B", ttl_u, yat = c(0, 2, 4, 6, 8, 10))
+    lines(uu[, 1], uu[, 2], col = "black", lwd = 0.6)
     tk <- in_lim(FTK$x, lim)
-    pnl(c(-3, 7), expression("Standardised (" * sigma * ")"), "C", "Detrital ratio (Th/K)")
-    lines(tk[, 1], zK(tk[, 2]), col = "#2166ac", lwd = 0.6)
-    pnl(filt9_yl, expression("Standardised (" * sigma * ")"), "D", "Precession")
-    lines(uu[, 1], zU(uu[, 2]), col = "grey55", lwd = 0.5)
+    pnl(c(1.2, 7.6), "Th/K", "C", "Detrital ratio (Th/K)", yat = c(2, 4, 6))
+    lines(tk[, 1], tk[, 2], col = "#2166ac", lwd = 0.6)
+    # D: Precession (left axis: filtered sqrt(U) in sqrt(ppm); right axis: raw sqrt(U))
+    pnl(yl_d, expression("Amp. (" * sqrt(ppm) * ")"), "D", "Precession", yat = c(-2, -1, 0, 1, 2))
+    if (!first) {
+      ndc_u_top <- par("fig")[4]
+    }
+    lines(uu[, 1], map_u(uu[, 2], yl_d), col = "grey55", lwd = 0.55)
     f <- in_lim(FU$prec, lim)
     h <- in_lim(FU$prec_h, lim)
-    lines(f[, 1], nz(f), col = cc[["prec"]], lwd = 0.5)
-    lines(h[, 1], nz(h), col = "black", lwd = 0.8)
+    lines(f[, 1], f[, 2], col = cc[["prec"]], lwd = 0.5)
+    lines(h[, 1], h[, 2], col = "black", lwd = 0.85)
     if (!first) {
-      row_legend("topleft", c(expression(sqrt(U)), "precession", "envelope"),
-          c("grey55", cc[["prec"]], "black"), lwds = c(0.8, 1, 1), frac_y = 0.92)
+      right_u_axis(yl_d)
+      side_leg8(c(expression(sqrt(U) ~ "(right)"), "precession", "envelope"),
+          c("grey55", cc[["prec"]], "black"), lwds = c(0.85, 1.0, 1.0))
     }
-    pnl(filt9_yl, expression("Standardised (" * sigma * ")"), "E", "Obliquity")
-    lines(uu[, 1], zU(uu[, 2]), col = "grey55", lwd = 0.5)
+    # E: Obliquity
+    pnl(yl_e, expression("Amp. (" * sqrt(ppm) * ")"), "E", "Obliquity", yat = c(-1, 0, 1))
+    lines(uu[, 1], map_u(uu[, 2], yl_e), col = "grey55", lwd = 0.55)
     f <- in_lim(FU$obl, lim)
     h <- in_lim(FU$obl_h, lim)
-    lines(f[, 1], nz(f), col = cc[["obl"]], lwd = 0.7)
-    lines(h[, 1], nz(h), col = "black", lwd = 0.9)
+    lines(f[, 1], f[, 2], col = cc[["obl"]], lwd = 0.7)
+    lines(h[, 1], h[, 2], col = "black", lwd = 0.9)
     if (!first) {
-      row_legend("topleft", c(expression(sqrt(U)), "obliquity", "envelope"),
-          c("grey55", cc[["obl"]], "black"), lwds = c(0.8, 1, 1), frac_y = 0.92)
+      right_u_axis(yl_e)
+      side_leg8(c(expression(sqrt(U) ~ "(right)"), "obliquity", "envelope"),
+          c("grey55", cc[["obl"]], "black"), lwds = c(0.85, 1.0, 1.0))
     }
-    pnl(filt9_yl, expression("Standardised (" * sigma * ")"), "F", "Eccentricity")
-    lines(uu[, 1], zU(uu[, 2]), col = "grey55", lwd = 0.5)
+    # F: Eccentricity
+    pnl(yl_f, expression("Amp. (" * sqrt(ppm) * ")"), "F", "Eccentricity", yat = c(-1, 0, 1))
+    if (!first) {
+      ndc_u_bot <- par("fig")[3]
+    }
+    lines(uu[, 1], map_u(uu[, 2], yl_f), col = "grey55", lwd = 0.55)
     f <- in_lim(FU$f100, lim)
     h <- in_lim(FU$f100_h, lim)
     f4 <- in_lim(FU$f405, lim)
-    lines(f[, 1], nz(f), col = cc[["e100"]], lwd = 0.8)
-    lines(h[, 1], nz(h), col = "black", lwd = 0.8)
-    lines(f4[, 1], nz(f4), col = cc[["e405"]], lwd = 1.8)
+    lines(f[, 1], f[, 2], col = cc[["e100"]], lwd = 0.8)
+    lines(h[, 1], h[, 2], col = "black", lwd = 0.85)
+    lines(f4[, 1], f4[, 2], col = cc[["e405"]], lwd = 1.8)
     if (!first) {
-      row_legend("topleft", c(expression(sqrt(U)), "~100-kyr ecc.", "envelope", "405-kyr ecc."),
-          c("grey55", cc[["e100"]], "black", cc[["e405"]]), lwds = c(0.8, 1, 1, 1.8), frac_y = 0.92)
+      right_u_axis(yl_f)
+      side_leg8(c(expression(sqrt(U) ~ "(right)"), "~100-kyr ecc.", "envelope", "405-kyr ecc."),
+          c("grey55", cc[["e100"]], "black", cc[["e405"]]), lwds = c(0.85, 1.0, 1.0, 1.8))
+      u_r <- par("usr")
+      x_axlab <- grconvertX(grconvertX(u_r[2], "user", "inches") + 0.30, "inches", "user")
+      text(x_axlab, grconvertY((ndc_u_top + ndc_u_bot) / 2, "ndc", "user"),
+          expression(sqrt(U) ~ "(" * sqrt(ppm) * ")"), srt = 270, col = "grey40", xpd = NA, cex = 0.92)
     }
-    pnl(c(0, 128), "Share of wavelet power (%)", "G", "Share of wavelet power", xaxt = "s")
-    if (first) {
-      axis(2, at = seq(0, 100, 20))
-    }
+    # G: Share of wavelet power (legend outside right, clear of AFB red line)
+    pnl(c(0, 100), "Share of wavelet power (%)", "G", "Share of wavelet power", xaxt = "s", yat = seq(0, 100, 20))
     sel <- pd_ts$time >= lim[1] & pd_ts$time <= lim[2]
     tt <- pd_ts$time[sel]
     for (j in seq_along(pd_cls)) {
       polygon(c(tt, rev(tt)), 100 * c(pd_cum[sel, j], rev(pd_cum[sel, j + 1])), col = pd_col[j], border = NA)
     }
-    u <- par("usr")
-    rect(u[1], 100, u[2], u[4], col = "white", border = NA)
     abline(v = b_t[c("flag", "sst", "Orcadia")], lty = 3, col = "grey20", lwd = 0.8)
     if (first) {
       plab("G", "Share of wavelet power", inside = TRUE)
     } else {
       abline(v = b_t[["AFB"]], col = afb_col, lwd = 1.2)
-      legend("top", pd_lab, fill = pd_col, border = "grey40", ncol = 3, cex = 0.85, bty = "n", inset = c(0, -0.01))
+      pd_lab_short <- c("405-kyr ecc.", "~100-kyr ecc.", "obliquity", "precession", "other cycles", "red noise")
+      side_leg8(pd_lab_short, cols = NULL, fills = pd_col, dx_in = 0.12)
     }
     box()
   }
