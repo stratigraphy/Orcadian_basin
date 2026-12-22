@@ -65,11 +65,11 @@ read_las <- function(file) {
   d
 }
 
-# Square-root uranium of well 12/13-1 on a 0.1-m depth grid from the top of the record (input of the tests)
+# Square-root uranium of well 12/13-1 on its native 0.1524-m (0.5-ft) depth grid from the top of the record (interpolating only missing samples)
 sqrtU_1213 <- function(rec_top = 2744.4) {
   las <- read_las(file.path(raw_dir, las_1213))
   las$URAN[las$URAN < 0] <- 0
   x <- cbind(las$DEPT * 0.3048, sqrt(las$URAN))
   x <- x[x[, 1] >= rec_top, ]
-  astrochron::linterp(na.omit(x), 0.1, genplot = FALSE, verbose = FALSE)
+  astrochron::linterp(na.omit(x), 0.1524, genplot = FALSE, verbose = FALSE)
 }

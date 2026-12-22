@@ -32,7 +32,7 @@ if (file.exists(fig_cache)) {
   mk_series <- function(v, f = identity, keep = rep(TRUE, length(v))) {
     x <- cbind(las_2$DEPT * 0.3048, f(v))[keep, ]
     x <- x[x[, 1] >= rec_top_d, ]
-    linterp(na.omit(x), 0.1, genplot = FALSE, verbose = FALSE)
+    linterp(na.omit(x), 0.1524, genplot = FALSE, verbose = FALSE)
   }
   URAN <- mk_series(las_2$URAN, sqrt)
   GR   <- mk_series(las_2$GR, sqrt)
@@ -40,7 +40,7 @@ if (file.exists(fig_cache)) {
   Th   <- mk_series(las_2$THOR, keep = las_2$THOR <= 15 | is.na(las_2$THOR))
   K    <- mk_series(las_2$POTA, keep = las_2$POTA <= 5 | is.na(las_2$POTA))
   TH_K <- cbind(Th[, 1], Th[, 2] / K[seq_len(nrow(Th)), 2])
-  TH_K <- linterp(na.omit(TH_K), 0.1, genplot = FALSE, verbose = FALSE)
+  TH_K <- linterp(na.omit(TH_K), 0.1524, genplot = FALSE, verbose = FALSE)
   b_d <- c(top = min(URAN[, 1]), flag = unname(tops_d["Eday_flag"]), sst = unname(tops_d["Eday_sst"]),
       Orcadia = unname(tops_d["Orcadia"]), AFB = unname(tops_d["AFB"]), base = max(URAN[, 1]))
   thick <- diff(range(URAN[, 1]))
@@ -1127,8 +1127,9 @@ for (i in seq_along(pd_iv)) {
 }
 print(round(100 * pd_tab, 2))
 pd_sm <- matrix(NA_real_, nrow(pd), length(pd_cls))
+k_5m <- 2L * round(5 / median(diff(pd$depth)) / 2) + 1L
 for (j in seq_along(pd_cls)) {
-  pd_sm[, j] <- runm(pd[[pd_cls[j]]], 51) / runm(pd$tot, 51)
+  pd_sm[, j] <- runm(pd[[pd_cls[j]]], k_5m) / runm(pd$tot, k_5m)
 }
 pd_ok <- stats::complete.cases(pd_sm)
 pd_ts <- pd[pd_ok, c("depth", "time")]

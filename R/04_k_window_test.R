@@ -125,7 +125,7 @@ P <- Mod(fft(z))^2
 f <- (0:(n - 1)) / n
 q <- f > 0 & f < 0.25
 beta <- -coef(lm(log(P[q]) ~ log(f[q])))[2]
-cat("AR(1) rho at 0.1 m =", round(rho, 4), "; power-law slope beta =", round(beta, 3), "\n")
+cat("AR(1) rho at 0.1524 m =", round(rho, 4), "; power-law slope beta =", round(beta, 3), "\n")
 sim_ar1 <- function(seed) {
   set.seed(seed)
   e <- rnorm(n)

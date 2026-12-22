@@ -72,7 +72,7 @@ calib <- function(shape, null_type) {
   }
   thick <- diff(range(URAN[, 1]))
   pseudo <- URAN[1, 1] + (tt - min(tt)) / diff(range(tt)) * thick
-  dat <- linterp(cbind(pseudo, URAN[, 2]), 0.1, genplot = FALSE, verbose = FALSE)
+  dat <- linterp(cbind(pseudo, URAN[, 2]), 0.1524, genplot = FALSE, verbose = FALSE)
   obs <- run_to(dat, targetE)
   z <- dat
   z[, 2] <- residuals(lm(z[, 2] ~ z[, 1]))

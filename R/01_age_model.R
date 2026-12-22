@@ -19,7 +19,7 @@ suppressMessages({
 out_dir <- file.path(res_dir, "age_model")
 dir.create(out_dir, showWarnings = FALSE, recursive = TRUE)
 
-# Square-root uranium, 0.1-m grid from the top of the record (2744.4 m)
+# Square-root uranium, native 0.1524-m (0.5-ft) grid from the top of the record (2744.4 m)
 URAN <- sqrtU_1213(2744.4)
 
 # Preliminary AstroGeoFit rate guide: running-median rate, converted to the expected 405-kyr thickness
@@ -40,7 +40,7 @@ for (j in seq_len(nrow(rn))) {
 xx <- wt$x
 per <- wt$Period
 L <- log(sweep(wt$Power, 1, rn95, "/"))
-step <- seq(1, length(xx), by = 10)
+step <- seq(1, length(xx), by = max(1L, round(1 / median(diff(xx)))))
 g <- approx(guide$depth, guide$period, xx[step], rule = 2)$y
 band <- which(per >= 0.5 * min(g) & per <= 2 * max(g))
 lpb <- log(per[band])
