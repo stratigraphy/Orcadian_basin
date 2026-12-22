@@ -1276,22 +1276,27 @@ make_figure("Fig09_events", 218, function() {
     pnl(c(-3, 7), expression("Standardised (" * sigma * ")"), "C", "Detrital ratio (Th/K)")
     lines(tk[, 1], zK(tk[, 2]), col = "#2166ac", lwd = 0.6)
     pnl(filt9_yl, expression("Standardised (" * sigma * ")"), "D", "Precession")
+    lines(uu[, 1], zU(uu[, 2]), col = "grey55", lwd = 0.5)
     f <- in_lim(FU$prec, lim)
     h <- in_lim(FU$prec_h, lim)
     lines(f[, 1], nz(f), col = cc[["prec"]], lwd = 0.5)
     lines(h[, 1], nz(h), col = "black", lwd = 0.8)
     if (!first) {
-      row_legend("topleft", c("precession", "envelope"), c(cc[["prec"]], "black"), frac_y = 0.92)
+      row_legend("topleft", c(expression(sqrt(U)), "precession", "envelope"),
+          c("grey55", cc[["prec"]], "black"), lwds = c(0.8, 1, 1), frac_y = 0.92)
     }
     pnl(filt9_yl, expression("Standardised (" * sigma * ")"), "E", "Obliquity")
+    lines(uu[, 1], zU(uu[, 2]), col = "grey55", lwd = 0.5)
     f <- in_lim(FU$obl, lim)
     h <- in_lim(FU$obl_h, lim)
     lines(f[, 1], nz(f), col = cc[["obl"]], lwd = 0.7)
     lines(h[, 1], nz(h), col = "black", lwd = 0.9)
     if (!first) {
-      row_legend("topleft", c("obliquity", "envelope"), c(cc[["obl"]], "black"), frac_y = 0.92)
+      row_legend("topleft", c(expression(sqrt(U)), "obliquity", "envelope"),
+          c("grey55", cc[["obl"]], "black"), lwds = c(0.8, 1, 1), frac_y = 0.92)
     }
     pnl(filt9_yl, expression("Standardised (" * sigma * ")"), "F", "Eccentricity")
+    lines(uu[, 1], zU(uu[, 2]), col = "grey55", lwd = 0.5)
     f <- in_lim(FU$f100, lim)
     h <- in_lim(FU$f100_h, lim)
     f4 <- in_lim(FU$f405, lim)
@@ -1299,8 +1304,8 @@ make_figure("Fig09_events", 218, function() {
     lines(h[, 1], nz(h), col = "black", lwd = 0.8)
     lines(f4[, 1], nz(f4), col = cc[["e405"]], lwd = 1.8)
     if (!first) {
-      row_legend("topleft", c("~100-kyr ecc.", "envelope", "405-kyr ecc."),
-          c(cc[["e100"]], "black", cc[["e405"]]), lwds = c(1, 1, 1.8), frac_y = 0.92)
+      row_legend("topleft", c(expression(sqrt(U)), "~100-kyr ecc.", "envelope", "405-kyr ecc."),
+          c("grey55", cc[["e100"]], "black", cc[["e405"]]), lwds = c(0.8, 1, 1, 1.8), frac_y = 0.92)
     }
     pnl(c(0, 128), "Share of wavelet power (%)", "G", "Share of wavelet power", xaxt = "s")
     if (first) {
