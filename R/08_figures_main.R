@@ -1226,13 +1226,14 @@ make_figure("Fig09_events", 232, function() {
   wd <- c(diff(ivs[[1]]), diff(ivs[[2]]))
   rows <- c(0.55, 0.85, 0.85, 0.96, 0.92, 0.92, 1.05)
   layout(matrix(seq_len(2 * length(rows)), ncol = 2), widths = wd / sum(wd), heights = rows)
-  par(oma = c(2.8, 4.6, 3.2, 11.0))
+  par(oma = c(2.8, 4.6, 3.2, 11.4))
   u_rng <- c(0, 10.6)
   map_f <- function(v, flim) u_rng[1] + (v - flim[1]) / diff(flim) * diff(u_rng)
   right_f_axis <- function(flim, tks, col_ax = "grey20") {
     axis(4, at = map_f(tks, flim), labels = tks, col = col_ax, col.ticks = col_ax, col.axis = col_ax, lwd = 0.85)
+    mtext(expression("Amp. (" * sqrt(ppm) * ")"), side = 4, line = 2.0, col = col_ax, las = 0, cex = 0.86)
   }
-  side_leg8 <- function(labs, cols, lwds = NULL, fills = NULL, ltys = 1, dx_in = 0.50) {
+  side_leg8 <- function(labs, cols, lwds = NULL, fills = NULL, ltys = 1, dx_in = 0.56) {
     u <- par("usr")
     x_in <- grconvertX(u[2], "user", "inches")
     x_leg <- grconvertX(x_in + dx_in, "inches", "user")
@@ -1333,10 +1334,6 @@ make_figure("Fig09_events", 232, function() {
       right_f_axis(yl_f, c(-1, 0, 1), col_ax = "grey20")
       side_leg8(c(expression(sqrt(U) ~ "(left)"), "~100-kyr ecc.", "envelope", "405-kyr ecc."),
           c("grey55", cc[["e100"]], "black", cc[["e405"]]), lwds = c(0.85, 1.0, 1.0, 1.8))
-      u_r <- par("usr")
-      x_axlab <- grconvertX(grconvertX(u_r[2], "user", "inches") + 0.30, "inches", "user")
-      text(x_axlab, grconvertY((ndc_f_top + ndc_f_bot) / 2, "ndc", "user"),
-          expression("Filtered amp. (" * sqrt(ppm) * ")"), srt = 270, col = "grey20", xpd = NA, cex = 0.92)
     }
     # G: Share of wavelet power (legend outside right, clear of AFB red line)
     pnl(c(0, 100), "Share of wavelet power (%)", "G", "Share of wavelet power", xaxt = "s", yat = seq(0, 100, 20))
