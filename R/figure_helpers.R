@@ -108,12 +108,11 @@ make_si_figure <- function(name, h, draw, w = 7.2, ps = 12, seed = 1L) {
       set_default_par = FALSE)
 }
 
-export_ggplot <- function(name, plot_obj, w_in, h_in) {
+export_ggplot <- function(name, plot_obj, w_in, h_in, dpi = fig_dpi()) {
   if (!should_draw(name)) {
     return(invisible(NULL))
   }
   fmts <- fig_formats()
-  dpi <- fig_dpi()
   for (fmt in fmts) {
     f <- fig_file(name, paste0(".", fmt))
     if (fmt == "svg") {

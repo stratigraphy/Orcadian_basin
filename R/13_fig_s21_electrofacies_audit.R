@@ -95,5 +95,6 @@ if (should_draw("FigS21_electrofacies_basin_audit")) {
     ) +
     guides(fill = guide_legend(nrow = 2, reverse = TRUE))
 
-  export_ggplot("FigS21_electrofacies_basin_audit", p, w_in = 15.2, h_in = 9.1)
+  # 15.2 x 9.1 in at 300 dpi = 4560 x 2730 px (>720 effective dpi at A4 print width, within 25 MP Google Docs limit)
+  export_ggplot("FigS21_electrofacies_basin_audit", p, w_in = 15.2, h_in = 9.1, dpi = 300)
 }
