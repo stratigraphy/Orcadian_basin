@@ -33,7 +33,7 @@ On Windows PowerShell you can also run `.\generate_all_figures.ps1` (with option
 | Folder | What it holds |
 |---|---|
 | `R/` | All analysis and figure scripts, plus the master runner (`run_all_figures.R`), package installer (`install_packages.R`), shared setup (`00_setup.R`), unified multi-format export helpers (`figure_helpers.R`) and GIS/multi-well provenance scripts (`R/provenance/`). |
-| `data/` | Final age model of well 12/13-1 (`12-13-1_age_model_final_full.csv`), the AstroGeoFit rate guide, published precession-period and Earth-Moon constraints (`published_k_constraints.csv`), well 11/25-2 ST1 series (`well_11-25-2/`), neighbouring-well correlation extract (`neighbour_wells/`), multi-well electrofacies summary (`basin_electrofacies_summary.csv`), open GIS layers (`data/gis/Orcadian_Basin_Devonian_GIS.gpkg` + `modern_coast_385Ma.json`), and base lake-model vector artwork (`data/artwork/Lake_setting_base.svg`). |
+| `data/` | Tracked 405-kyr period curves (`12-13-1_tracked_405_manual.csv` and `well_11-25-2/11-25-2_tracked_405_manual.csv`), final age model of well 12/13-1 (`12-13-1_age_model_final_full.csv`), published precession-period and Earth-Moon constraints (`published_k_constraints.csv`), well 11/25-2 ST1 series (`well_11-25-2/`), neighbouring-well correlation extract (`neighbour_wells/`), multi-well electrofacies summary (`basin_electrofacies_summary.csv`), open GIS layers (`data/gis/Orcadian_Basin_Devonian_GIS.gpkg` + `modern_coast_385Ma.json`), and base lake-model vector artwork (`data/artwork/Lake_setting_base.svg`). |
 | `data/raw/` | Place for the wireline-log LAS files from the NSTA National Data Repository (not redistributed; see `data/raw/README.md`). |
 | `data_large/` | Place for `figure_objects.RData` from the companion Zenodo data record (see `data_large/README.md`). |
 | `results/` | Precomputed outputs used by the figures: TimeOpt noise calibrations and family-wise p (`timeopt_noise/`), precession-period window and null tests (`k_window_test/`), age-model tests and alternative age models (`age_model_tests/`), red-noise wavelet simulations (`wavelet_rednoise_sqrtU.rds`) and Supplementary Tables 1-2 (`si_tables/`). |
@@ -47,7 +47,7 @@ Run every script from the repository root, e.g. `Rscript R/run_all_figures.R --e
 |---|---|---|---|
 | `install_packages.R` | Install CRAN dependencies and `WaverideR >= 0.6.0` | Setup | R library |
 | `run_all_figures.R` | Master runner regenerating all 30 figures (`--editable`, `--only`, `--formats`, `--dpi`) | All 30 figures | `figures/`, `results/si_tables/` |
-| `01_age_model.R` | Final age model: power-following 405-kyr ridge in the depth CWT of square-root uranium | Methods, Fig. 5 | `results/age_model/` |
+| `01_age_model.R` | Final age model: interactive 405-kyr ridge tracking (`track_period` -> `completed_series` -> `noLow` -> `curve2time`) on the depth CWT of square-root uranium | Methods, Fig. 5 | `results/age_model/` |
 | `02_timeopt_noise.R` | Same-rate noise calibration of TimeOpt (rate history of minimal 40.5-81 m Taner tuning; AR(1) and power-law noise) | Fig. 5 A, B; SI 3 | `results/timeopt_noise/` |
 | `03_family_wise_p.R` | Family-wise p of the rate-history calibration (minimum-p method) | Results, SI 3 | `results/timeopt_noise/family_wise_p.csv` |
 | `04_k_window_test.R` | Axial precession period P_k: window-shift and red-noise null tests | SI 6, Fig. S17 | `results/k_window_test/` |

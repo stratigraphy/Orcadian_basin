@@ -1,8 +1,8 @@
 "var","afb_top"
-"sqrtGR",2996
-"rawGR",3382
-"clippedsqrtGR",3295
-"logGR",3021
-"guided_lambda0.5",2973
-"guided_lambda2",2956
-"guided_lambda8",2934
+"sqrtGR",3001
+"rawGR",3018
+"clippedsqrtGR",3004
+"logGR",2987
+"tol_0.7_1.3",3003
+"lowess_0.03",3004
+"lowess_0.10",2991

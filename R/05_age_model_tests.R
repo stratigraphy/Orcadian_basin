@@ -1,7 +1,7 @@
 # Tests of the nine age models of well 12/13-1 (Supplementary Table 2) ####
 # Each age model tunes the square-root uranium record; WaverideR::test_tuned then returns the precession constant k
 # (19.5-23.5 kyr window), the significant astronomical peaks and the amplitude-modulation correlations.
-# Age models: the final power-following 405-kyr ridge (cons; data/12-13-1_age_model_final_full.csv), constant-rate
+# Age models: the final tracked 405-kyr ridge (cons; data/12-13-1_age_model_final_full.csv), constant-rate
 # TimeOpt (T), both on the record from 2744.4 m, and the alternative models in
 # results/age_model_tests/alt_age_models_v6.rds, which were built and tested on the record from 2755.4 m.
 # Run from the repository root: Rscript R/05_age_model_tests.R [cores = 2]
@@ -32,12 +32,12 @@ for (id in names(alt)) {
   cps[[id]] <- as.matrix(alt[[id]][, 1:2])
 }
 info <- data.frame(id = names(cps), technique = c("TimeOpt, constant sedimentation rate",
-    "CWT ridge tracking (Morlet, w0 6), power-following ridge, noLow 0.05 (final, this study)",
+    "CWT ridge tracking (Morlet, w0 6), with condensed cycle, noLow 0.05 (final, this study)",
     "Minimal tuning, Taner 60.75-243 m (minmax)", "Minimal tuning, Taner 35-60 m (max)", "Piecewise TimeOpt",
-    "CWT ridge tracking, 40.5-56 m band", "CWT ridge tracking (Morlet, w0 6), first track",
-    "Minimal tuning, Taner 40.5-81 m", "CWT ridge, dynamic programming 30-75 m",
+    "CWT ridge tracking, 40.5-56 m band", "CWT ridge tracking (Morlet, w0 6), alternative path",
+    "Minimal tuning, Taner 40.5-81 m", "CWT ridge, automated 30-75 m band",
     "CWT ridge tracking (Morlet, w0 10), noLow 0.1",
-    "CWT ridge tracking (Morlet, w0 6), manual track (previous consensus)"), stringsAsFactors = FALSE)
+    "CWT ridge tracking (Morlet, w0 6), without condensed cycle"), stringsAsFactors = FALSE)
 
 run1 <- function(id, cps, URAN, URAN_alt, U_cons, tops_d) {
   cp <- cps[[id]]

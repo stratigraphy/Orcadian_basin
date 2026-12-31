@@ -861,15 +861,20 @@ make_si_figure("FigS19_well_11-25-2", 8.6, function() {
   cl <- c(rep("grey55", 2), "grey25", cc[["e405"]], ink)
   plot(dd / 1000, seq_along(dd), xlim = c(0, 4), ylim = c(0.5, length(dd) + 0.5), pch = c(1, 1, 2, 16, 16),
       col = cl, cex = 1.3, yaxt = "n", xlab = "Duration from AFB to top Orcadia Fm / Mey Subgroup (Myr)", ylab = "")
-  segments(w2_all[1] / 1000, 4, w2_all[2] / 1000, 4, col = cc["e405"], lwd = 2.2)
+  w2sens_cur <- read.csv(file.path(data_dir, "well_11-25-2", "well_11-25-2ST1_sensitivity_NDR.csv"))
+  w2_all_cur <- range(w2sens_cur$afb_top)
+  segments(w2_all_cur[1] / 1000, 4, w2_all_cur[2] / 1000, 4, col = cc["e405"], lwd = 2.2)
   arrows(97 * 19.8 / 1000, 3, 3.85, 3, length = 0.06, col = "grey25", lty = 2)
   axis(2, at = seq_along(dd), labels = names(dd), las = 1, cex.axis = 0.86, tick = FALSE)
   panel_lab("C", line = 0.25, adj = 0)
 })
 
 # Supplementary Table 1: summary metrics of the nine age models (matches SI Table 1 numbering!) ####
-lab_disp <- gsub("w0 = ", "\u03c90 = ", sub(" \\(first track\\)", ", alternative path", sub(", manual \\(previous\\)",
-    ", manual", sm$label)))
+lab_disp <- sm$label
+lab_disp <- gsub("w0 = ", "\u03c90 = ", lab_disp)
+lab_disp <- sub("power ridge \\(final\\)", "with condensed cycle (final)", lab_disp)
+lab_disp <- sub(", manual( \\(previous\\))?$", ", without condensed cycle", lab_disp)
+lab_disp <- sub(" \\(first track\\)", ", alternative path", lab_disp)
 tb_am <- data.frame(
     `Age model` = lab_disp,
     `Total (kyr)` = r1d(sm$dur),

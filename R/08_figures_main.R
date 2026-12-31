@@ -65,7 +65,7 @@ if (file.exists(fig_cache)) {
       targetE = targetP_AM, roll = 10^4, output = 2, genplot = FALSE, verbose = FALSE)
   to_best <- res1[which.max(res1[, 4]), 1]
 
-  # Age model (405-kyr power-following ridge)
+  # Age model (tracked 405-kyr eccentricity ridge)
   URAN_wt <- analyze_wavelet(URAN, lowerPeriod = 0.5, upperPeriod = 512, omega_nr = 6, verbose = FALSE)
   amod <- read.csv(file.path(data_dir, "12-13-1_age_model_final_full.csv"))
   stopifnot(nrow(amod) == nrow(URAN), max(abs(amod$depth_m - URAN[, 1])) < 1e-3)
@@ -220,8 +220,8 @@ if (file.exists(fig_cache)) {
   # Alternative age models
   amt <- readRDS(file.path(res_dir, "age_model_tests", "age_model_tests_full_merged.rds"))
   lab_m <- c(T = "TimeOpt, constant rate", D = "Piecewise TimeOpt", A = "Minimal tuning, Taner 60.75-243 m",
-      H = "Minimal tuning, Taner 40.5-81 m", cons = "CWT track, w0 = 6, power ridge (final)",
-      P = "CWT track, w0 = 6, manual", G = "CWT track, w0 = 6, alternative path",
+      H = "Minimal tuning, Taner 40.5-81 m", cons = "CWT track, w0 = 6, with condensed cycle (final)",
+      P = "CWT track, w0 = 6, without condensed cycle", G = "CWT track, w0 = 6, alternative path",
       M10 = "CWT track, w0 = 10", E = "CWT track, 40.5-56 m band")
   ord_m <- names(lab_m)
   sm_rows <- vector("list", length(ord_m))
@@ -429,8 +429,8 @@ if (file.exists(fig_cache)) {
       mey = w2_age(w2_tops[["Ham"]]) - w2_age(w2_tops[["Mey"]]),
       ham = w2_age(w2_tops[["Lath"]]) - w2_age(w2_tops[["Ham"]]),
       lath = w2_age(w2_tops[["AFB"]]) - w2_age(w2_tops[["Lath"]]))
-  w2_guided <- range(w2sens$afb_top[grepl("guided", w2sens$var)])
-  w2_trans  <- range(w2sens$afb_top[!grepl("guided", w2sens$var)])
+  w2_trans  <- range(w2sens$afb_top[grepl("GR$", w2sens$var)])
+  w2_guided <- if (any(grepl("guided", w2sens$var))) range(w2sens$afb_top[grepl("guided", w2sens$var)]) else range(w2sens$afb_top)
   w2_all    <- range(w2sens$afb_top)
   W2t <- linterp(cbind(w2_age(W2[, 1]), W2[, 2]), 1, genplot = FALSE, verbose = FALSE)
   invisible(capture.output(w2_test <- WaverideR::test_tuned(W2t, plot = FALSE, verbose = FALSE, n_surr = 200,
