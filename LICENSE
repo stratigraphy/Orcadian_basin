@@ -1,7 +1,7 @@
-Copyright (c) 2026 Michiel Arts, Hamdi Omar, Dhoha Boukhalfa, Laura Darimont, Jarno J.C. Huygh and Mélina Maurice
+Copyright (c) 2026 Michiel Arts, Hamdi Omar, Laura Darimont, Jarno J.C. Huygh, Mélina Maurice and Dhoha Boukhalfa
 
-The code, data and figures in this repository are licensed under the Creative Commons Attribution 4.0 International
-licence (CC BY 4.0).
+The code, open GIS layers, derived data and figures in this repository are licensed under the Creative Commons
+Attribution 4.0 International licence (CC BY 4.0).
 
 You are free to share (copy and redistribute the material in any medium or format) and adapt (remix, transform and
 build upon the material) for any purpose, even commercially, provided you give appropriate credit, provide a link to
@@ -9,4 +9,5 @@ the licence and indicate if changes were made.
 
 Full legal code: https://creativecommons.org/licenses/by/4.0/legalcode
 
-The wireline logs of the National Data Repository are not part of this repository and remain subject to its terms.
+The raw wireline logs of the National Data Repository are not part of this repository and remain subject to its terms.
+Open GIS base layers remain subject to their respective open licences (see data/gis/README.md).

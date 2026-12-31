@@ -1,8 +1,8 @@
-# Figures 2-7 and 9 and Supplementary Figs 6-8, 11 and 12 of Arts et al., astrochronology of well 12/13-1 (Orcadian Basin)
-# Run from the repository root: Rscript R/08_figures_main.R
-# Inputs: the figure-object cache (data_large/figure_objects.RData, separate Zenodo data record; rebuilt from the
-# NDR logs in data/raw when absent), the precomputed test outputs in results/ and the data in data/.
-# Output: PDF (editable Helvetica), LZW TIFF (600 dpi) and PNG (600 dpi) in figures/.
+# Main Figures 2-7 and 9 and Supplementary Figs 7-10, 17 and 18 of Arts et al., astrochronology of well 12/13-1
+# Run from the repository root: Rscript R/08_figures_main.R  (or Rscript R/run_all_figures.R --editable)
+# Inputs: the figure-object cache (data_large/figure_objects.RData; rebuilt from the NDR logs in data/raw when absent),
+# the precomputed test outputs in results/ and the data in data/.
+# Output: PNG (600 dpi), editable SVG (svglite) and vector PDF (cairo_pdf) in figures/.
 
 source(file.path("R", "00_setup.R"))
 suppressMessages({
@@ -29,6 +29,18 @@ if (file.exists(fig_cache)) {
   las_2$URAN[las_2$URAN < 0] <- 0
   las_2$POTA[las_2$POTA < 0] <- 0
   las_2$THOR[las_2$THOR < 0] <- 0
+  # Borehole-size splice normalisation at 3068.8 m (10,068 ft; 12.25-in upper run vs 8.5-in lower run):
+  # elemental Th, K and U are borehole-corrected, whereas logged GR and CGR retain 12.6% stronger
+  # attenuation above 3068.8 m (CGR/(4Th+16K) = 0.847 above vs 0.954 below; (GR-CGR)/(8U) = 0.855 vs 0.963).
+  z_las <- las_2$DEPT * 0.3048
+  in_int <- z_las >= rec_top_d & is.finite(las_2$CGR) & is.finite(las_2$THOR) & is.finite(las_2$POTA) &
+      las_2$THOR < 25 & las_2$POTA < 6
+  cgr_rat <- las_2$CGR / (4 * las_2$THOR + 16 * las_2$POTA)
+  gr_splice_fac <- median(cgr_rat[in_int & z_las > 3068.8], na.rm = TRUE) /
+      median(cgr_rat[in_int & z_las <= 3068.8], na.rm = TRUE)
+  above_splice <- z_las <= 3068.8
+  las_2$GR[above_splice]  <- las_2$GR[above_splice] * gr_splice_fac
+  las_2$CGR[above_splice] <- las_2$CGR[above_splice] * gr_splice_fac
   mk_series <- function(v, f = identity, keep = rep(TRUE, length(v))) {
     x <- cbind(las_2$DEPT * 0.3048, f(v))[keep, ]
     x <- x[x[, 1] >= rec_top_d, ]
@@ -74,7 +86,7 @@ if (file.exists(fig_cache)) {
   Top_Achanarras <- age_at(tops_d["AFB"])
   duration <- diff(range(am[, 4]))
   sr_mean <- 100 * thick / duration
-  z_kac <- 3138
+  z_kac <- 3191.0
   t_kac <- age_at(z_kac)
   r1d <- function(v) round(v, -1)
 
@@ -242,7 +254,7 @@ if (file.exists(fig_cache)) {
     sm$afb_marl[j] <- diff(ages_at_m(sm$id[j], tops_d[c("Eday_flag", "AFB")]))
     sm$afb_orc[j] <- diff(ages_at_m(sm$id[j], tops_d[c("Orcadia", "AFB")]))
   }
-  lit_win <- c(3200, 4700)
+  lit_win <- c(3100, 4700)
 
   # Lag-1 and DYNOT (parallelised across CPU cores for fast deterministic execution)
   nc <- max(1L, min(8L, parallel::detectCores() - 1L))
@@ -449,53 +461,92 @@ em_state <- function(k) WaverideR::earthmoon_state(k_yr = k * 1000)
 
 # Figure devices & helpers (8-pt Helvetica, 174 mm two-column width) ####
 source(file.path("R", "figure_helpers.R"))
+sync_kac_boundary(environment(), z_kac_val = 3191.0)
+D_pet <- build_petro_df(L, las_2, raw_dir, las_1213)
+FI_main <- build_facies_inpefa_obj(D_pet, am, z_s12 = z_kac)
 xl_d <- range(URAN[, 1])
 xl_t <- range(URAN_time[, 1])
 
-# Figs 1 and 8 are artwork maintained by H. Omar; this script never writes them (figures/Fig01_setting.* and
-# figures/Fig08_lake-model.* are kept as they are).
+# Figs 1 and 8 (Fig08_lake_model) are built by R/11_fig01_and_si20_maps.R and R/12_fig08_lake_model.R.
 
-# Fig. 2: Wireline logs in the depth domain ####
-make_figure("Fig02_logs", 155, function() {
-  layout(matrix(1:6, 6), heights = c(0.5, 0.75, 1.05, 0.85, 0.85, 0.12))
+# Fig. 2 (Section 3.1): Raw and borehole-corrected wireline logs in the depth domain (no derived proxies or stages) ####
+make_figure("Fig02_logs", 214, function() {
+  layout(matrix(1:9, 9), heights = c(0.56, rep(0.85, 7), 0.24))
   par(oma = c(0, 0, 0, 0))
-  par(mar = c(0.3, 5.2, 1.4, 0.8))
-  # Stratigraphic strip without a panel letter; the logs are A-D
+  par(mar = c(0.20, 5.2, 1.35, 0.8))
   strat_panel(b_d, xl_d)
-  logs <- list(list(x = GR, lab = "Gamma ray (API)", col = "grey10", ax = c(25, 100, 400, 900), sq = TRUE, L = "A"),
-      list(x = URAN, lab = "Uranium (ppm)", col = "#b2182b", ax = c(1, 5, 10, 25, 50, 100), sq = TRUE, L = "B"),
-      list(x = U_Th, lab = "U/Th", col = "#e66101", ax = NULL, sq = FALSE, L = "C"),
-      list(x = TH_K, lab = "Th/K", col = "#2166ac", ax = NULL, sq = FALSE, L = "D"))
+
+  # Identify contiguous washout spans for subtle grey shading on pad-tool tracks
+  w_rle <- rle(D_pet$wash)
+  w_end <- cumsum(w_rle$lengths)
+  w_sta <- w_end - w_rle$lengths + 1
+  w_idx <- which(w_rle$values)
+  shade_wash <- function(yr) {
+    if (!length(w_idx)) return(invisible())
+    for (ii in w_idx) {
+      rect(D_pet$z[w_sta[ii]], yr[1] - diff(yr), D_pet$z[w_end[ii]], yr[2] + diff(yr),
+          col = adjustcolor("grey82", 0.55), border = NA)
+    }
+  }
+
+  cgr_s <- cbind(D_pet$z, D_pet$CGR)
+  ild_s <- cbind(D_pet$z, log10(pmax(D_pet$ILD, 1)))
+  rh_s  <- cbind(D_pet$z, ifelse(D_pet$wash, NA, D_pet$RHOB))
+  logs <- list(
+    list(x = GR,    lab = "GR (API)",                     col = "grey10",  ax = c(25, 100, 400, 900), sq = TRUE,  lg = FALSE, L = "A", yr = NULL, yat = NULL, sh = FALSE),
+    list(x = URAN,  lab = "U (ppm)",                      col = "#b2182b", ax = c(1, 5, 10, 25, 50, 100), sq = TRUE, lg = FALSE, L = "B", yr = NULL, yat = NULL, sh = FALSE),
+    list(x = U_Th,  lab = "U/Th",                         col = "#e66101", ax = NULL, sq = FALSE, lg = FALSE, L = "C", yr = c(0, quantile(U_Th[, 2], 0.999)), yat = c(0, 1, 2, 3), sh = FALSE),
+    list(x = TH_K,  lab = "Th/K",                         col = "#2166ac", ax = NULL, sq = FALSE, lg = FALSE, L = "D", yr = c(1.0, 7.8), yat = c(2, 4, 6), sh = FALSE),
+    list(x = cgr_s, lab = "CGR (API)",                    col = "#1b7837", ax = NULL, sq = FALSE, lg = FALSE, L = "E", yr = c(30, 134), yat = c(40, 80, 120), sh = FALSE),
+    list(x = ild_s, lab = expression("ILD (" * Omega * " m)"), col = "#d95f02", ax = c(5, 20, 100, 500), sq = FALSE, lg = TRUE, L = "F", yr = log10(c(3, 800)), yat = NULL, sh = FALSE),
+    list(x = rh_s,  lab = expression("RHOB (g/cm"^3 * ")"),    col = "#386cb0", ax = NULL, sq = FALSE, lg = FALSE, L = "G", yr = c(2.44, 2.94), yat = c(2.5, 2.7, 2.9), sh = TRUE)
+  )
   for (k in seq_along(logs)) {
     g <- logs[[k]]
     last <- k == length(logs)
-    par(mar = c(if (last) { 2.8 } else { 0.25 }, 5.2, 0.25, 0.8))
-    yr <- if (g$lab == "U/Th") { c(0, quantile(g$x[, 2], 0.999)) } else { range(g$x[, 2]) }
-    plot(g$x, type = "n", xlim = xl_d, ylim = yr, xaxs = "i", xaxt = if (last) { "s" } else { "n" },
-        yaxt = if (g$sq) { "n" } else { "s" }, xlab = "", ylab = "")
+    par(mar = c(if (last) { 2.7 } else { 0.24 }, 5.2, 0.24, 0.8))
+    yr <- if (!is.null(g$yr)) g$yr else range(g$x[, 2], na.rm = TRUE)
+    plot(g$x[, 1], g$x[, 2], type = "n", xlim = xl_d, ylim = yr, xaxs = "i",
+        xaxt = if (last) { "s" } else { "n" }, yaxt = if (g$sq || g$lg || !is.null(g$yat)) { "n" } else { "s" }, xlab = "", ylab = "")
     if (g$sq) {
       axis(2, at = sqrt(g$ax), labels = g$ax)
+    } else if (g$lg) {
+      axis(2, at = log10(g$ax), labels = g$ax)
+    } else if (!is.null(g$yat)) {
+      axis(2, at = g$yat)
     }
-    mtext(g$lab, side = 2, line = 3, las = 0)
-    polygon(c(g$x[1, 1], g$x[, 1], g$x[nrow(g$x), 1]), c(yr[1], pmin(g$x[, 2], yr[2]), yr[1]),
-        col = adjustcolor(g$col, 0.18), border = NA)
+    if (g$sh) {
+      shade_wash(yr)
+    }
+    mtext(g$lab, side = 2, line = 3.0, las = 0, cex = 0.92)
+    yv <- pmin(pmax(g$x[, 2], yr[1]), yr[2])
+    if (!g$sh) {
+      ok <- is.finite(yv)
+      polygon(c(g$x[ok, 1][1], g$x[ok, 1], tail(g$x[ok, 1], 1)),
+          c(yr[1], yv[ok], yr[1]), col = adjustcolor(g$col, 0.16), border = NA)
+    } else {
+      abline(h = 2.71, col = "grey65", lty = 3, lwd = 0.7)
+    }
     bounds_v(b_d)
-    lines(g$x[, 1], pmin(g$x[, 2], yr[2]), col = g$col, lwd = 0.6)
+    lines(g$x[, 1], yv, col = g$col, lwd = 0.55)
+    box()
     plab(g$L, inside = TRUE)
     if (last) {
-      mtext("Depth (m)", side = 1, line = 1.7)
+      mtext("Depth (m)", side = 1, line = 1.65)
     }
   }
   par(mar = c(0, 5.2, 0, 0.8))
   plot(NA, xlim = c(0, 1), ylim = c(0, 1), axes = FALSE, xlab = "", ylab = "", xaxs = "i")
-  row_legend("topleft", c("formation boundary", "Achanarras fish bed (AFB)"), c("grey35", afb_col),
-      lwds = c(0.9, 1.4), ltys = c(3, 1), frac_y = 0.5)
+  legend("center",
+      c("formation boundary", "Achanarras fish bed (AFB)", "washout / enlarged hole"),
+      col = c("grey35", afb_col, adjustcolor("grey82", 0.75)),
+      lwd = c(0.9, 1.4, 7), lty = c(3, 1, 1), horiz = TRUE, bty = "n", cex = 0.88, seg.len = 1.6)
 })
 
 # Fig. 3: Spectral gamma-ray cross-plots and uranium share of total gamma ray by formation ####
-make_figure("Fig03_crossplots", 148, function() {
+make_figure("Fig03_crossplots", 154, function() {
   set.seed(1)
-  layout(matrix(c(1, 2, 3, 4, 5, 5), 3, byrow = TRUE), heights = c(1, 1, 0.14))
+  layout(matrix(c(1, 2, 3, 4, 5, 5), 3, byrow = TRUE), heights = c(1, 1, 0.22))
   par(oma = c(0, 0, 0, 0))
   ui <- as.integer(L$unit)
   o <- c(sample(which(!(ui %in% c(2, 5)))), sample(which(ui %in% c(2, 5))))
@@ -514,20 +565,19 @@ make_figure("Fig03_crossplots", 148, function() {
   r2_cgr <- 100 * summary(lm(GR ~ CGR, data = L[ok_gu, ]))$r.squared
   par(mar = c(3.1, 3.6, 2.8, 0.9))
   plot(L$GR[o], L$Uppm[o], pch = 16, cex = 0.42, col = ptc[o], xlab = "", ylab = "")
-  title(xlab = "Total gamma ray, GR (API)", line = 1.8)
+  title(xlab = "Total gamma-ray, GR (API)", line = 1.8)
   title(ylab = "Uranium, U (ppm)", line = 2.3)
   abline(fit_gu, col = "grey20", lwd = 1.2, lty = 2)
   med_pt(L$GR, L$Uppm)
   u <- par("usr")
   bg_text(u[1] + 0.03 * diff(u[1:2]), u[4] - 0.08 * diff(u[3:4]),
-      sprintf("GR variance explained:\n  U: %.0f%% (R\u00b2 = %.2f)",
-          r2_u, r2_u / 100),
+      sprintf("GR variance explained:\n  U: %.0f%%", r2_u),
       adj = c(0, 1), cex = 0.88)
   mtext("A", side = 3, adj = 0, line = 0.35, font = 2, cex = 1.15)
   # B (top-right): Single 100% stacked horizontal bar per formation (U vs CGR share of GR variance)
   D <- L[ok_gu, ]
   D$gr_u <- pmax(D$GR - D$CGR, 0)
-  u_labs <- c("Eday Marl", "Eday Flagstone", "Eday Sandstone", "upper Orcadia", "lower Orcadia", "Whole record")
+  u_labs <- c("Eday Marl", "Eday Flagstone", "Lower Eday Sandstone", "upper Orcadia", "lower Orcadia", "Whole record")
   nu <- length(u_labs)
   u_var_pct <- numeric(nu)
   for (j in seq_len(nu)) {
@@ -538,9 +588,9 @@ make_figure("Fig03_crossplots", 148, function() {
   }
   yy <- rev(seq_len(nu))
   yy[nu] <- 0.75
-  par(mar = c(3.1, 6.8, 2.8, 0.9))
+  par(mar = c(3.1, 7.6, 2.8, 0.9))
   plot(NA, xlim = c(0, 100), ylim = c(0.15, nu + 0.55), xaxs = "i", yaxs = "i", yaxt = "n", xlab = "", ylab = "")
-  title(xlab = "Contribution to total GR signal (%)", line = 1.8)
+  title(xlab = "Share of total GR variance (%)", line = 1.8)
   bh <- 0.58
   for (j in seq_len(nu)) {
     p_u <- u_var_pct[j]
@@ -552,7 +602,7 @@ make_figure("Fig03_crossplots", 148, function() {
     } else {
       text(p_u + 1.8, yy[j], sprintf("%.0f%%", p_u), col = "#b2182b", adj = c(0, 0.5), font = 2, cex = 0.84)
     }
-    if (p_c >= 15) {
+    if (p_c >= 11) {
       text(p_u + p_c / 2, yy[j], sprintf("%.0f%%", p_c), col = "grey20", font = 1, cex = 0.84)
     }
   }
@@ -587,8 +637,8 @@ make_figure("Fig03_crossplots", 148, function() {
   # D (bottom-right): CGR vs authigenic U
   par(mar = c(3.1, 3.6, 2.2, 0.9))
   plot(L$CGR[o], L$Uauth[o], pch = 16, cex = 0.42, col = ptc[o], ylim = c(-6, 20), xlab = "", ylab = "")
-  title(xlab = "Computed gamma ray, CGR (API; U-free)", line = 1.8)
-  title(ylab = "Authigenic U = U \u2013 Th/3 (ppm)", line = 2.3)
+  title(xlab = "Computed gamma-ray, CGR (API; U-free)", line = 1.8)
+  title(ylab = "Authigenic U = U \u2212 Th/3 (ppm)", line = 2.3)
   abline(h = 0, lwd = 1.3, col = "grey25")
   med_pt(L$CGR, L$Uauth)
   u <- par("usr")
@@ -599,10 +649,135 @@ make_figure("Fig03_crossplots", 148, function() {
   par(mar = c(0, 0, 0, 0))
   plot.new()
   legend("center", c(fm_names, "formation median"), pch = c(rep(16, 5), 21), col = c(fm_col, "black"),
-      pt.bg = c(rep(NA, 5), "white"), pt.cex = c(rep(1.3, 5), 1.6), horiz = TRUE, bty = "n", x.intersp = 0.8)
+      pt.bg = c(rep(NA, 5), "white"), pt.cex = c(rep(1.3, 5), 1.6), ncol = 3, bty = "n", x.intersp = 0.8, y.intersp = 1.25)
 })
 
-# Fig. 4: TimeOpt on the rate history of the minimal tuning (Taner 40.5-81 m) against same-rate red noise ####
+# Fig. 4 (Section 4.1): Multi-log PCA biplot, electrofacies clusters (F1-F5) & DEPTH-domain stratigraphy ####
+# Strictly in the depth domain (no age model, no orbital filtering and no evolutionary stages before Sections 4.2-5.3)
+make_figure("Fig04_pca_facies", 222, function() {
+  D <- FI_main$D; ld <- FI_main$ld3; ve <- FI_main$ve; ok_g <- FI_main$ok_g
+  fcols <- fac_col
+  fnms <- fac_lab_wrap
+  ord_bar <- c(6, 5, 4, 3, 2, 1)
+  fcols_stk <- fcols[ord_bar]
+
+  layout(matrix(c(1, 2, 3, 3, 4, 4, 5, 5, 6, 6, 7, 7), nrow = 6, byrow = TRUE),
+      widths = c(1.0, 1.24), heights = c(2.40, 0.56, 0.62, 0.62, 0.62, 1.62))
+  par(oma = c(0, 0, 0, 0))
+
+  # Panel A: Unit-circle 9-log PCA correlation biplot (objective PC1-PC3 labels, no over-interpretation)
+  par(mar = c(3.2, 4.4, 1.5, 0.8))
+  plot(NA, xlim = c(-1.26, 1.38), ylim = c(-1.12, 1.12), asp = 1,
+      xlab = sprintf("PC1 (%.1f%%)", ve[1]),
+      ylab = sprintf("PC2 (%.1f%%)", ve[2]))
+  th <- seq(0, 2 * pi, length.out = 240)
+  lines(cos(th), sin(th), lty = 2, col = "grey78", lwd = 0.8)
+  abline(h = 0, v = 0, col = "grey82", lwd = 0.7)
+  pc3col <- colorRampPalette(c("#2a78d6", "#d9d8d3", "#eb6834"))(101)
+  arrows(0, 0, ld[, 1], ld[, 2], length = 0.055, col = "grey30", lwd = 0.9)
+  ci3 <- pmin(pmax(1 + round((ld[, 3] + 1) / 2 * 100), 1), 101)
+  points(ld[, 1], ld[, 2], pch = 21, bg = pc3col[ci3], col = "grey15", cex = 1.45, lwd = 0.7)
+  vlab <- list("CGR", "Th", "K", expression(sqrt(U)), "RHOB", "NPHI", "PEF", "DT", "ln ILD")
+  lp <- data.frame(
+    dx  = c( 0.07,  0.06,  0.08,  0.07,  0.07,  0.07,  0.07,  0.07, -0.07),
+    dy  = c( 0.03,  0.08, -0.02,  0.05, -0.06, -0.04,  0.07, -0.06,  0.04),
+    adj = c( 0.00,  0.00,  0.00,  0.00,  0.00,  0.00,  0.00,  0.00,  1.00)
+  )
+  for (i in seq_along(vlab)) {
+    text(ld[i, 1] + lp$dx[i], ld[i, 2] + lp$dy[i], vlab[[i]], cex = 0.84, adj = c(lp$adj[i], 0.5))
+  }
+  legend("bottomleft", c("-1", "0", "+1"), pt.bg = pc3col[c(1, 51, 101)], pch = 21, bty = "n",
+      inset = c(0.015, 0.01), cex = 0.78, pt.cex = 1.25, title = sprintf("PC3 loading (%.1f%%)", ve[3]), title.cex = 0.78)
+  plab("A")
+
+  # Panel B: F1-F5 electrofacies clusters in PC1-PC2 space (gauge hole)
+  par(mar = c(3.2, 3.6, 1.5, 10.6))
+  idx_g <- which(ok_g)
+  o_pt <- idx_g[order(D$fac[idx_g])]
+  pt_alpha <- ifelse(D$fac[o_pt] %in% c(1L, 6L), 0.96, 0.80)
+  plot(D$PC1[o_pt], D$PC2[o_pt], pch = 19, cex = 0.38, col = mapply(adjustcolor, fcols[D$fac[o_pt]], pt_alpha),
+      xlim = quantile(D$PC1[ok_g], c(0.004, 0.996)), ylim = quantile(D$PC2[ok_g], c(0.004, 0.998)),
+      xlab = "PC1 (nine logs)", ylab = "PC2 (nine logs)")
+  abline(h = 0, v = 0, col = "grey85", lwd = 0.7)
+  u <- par("usr")
+  legend(u[2] + 0.03 * diff(u[1:2]), u[4],
+      legend = sprintf("%s (n = %d)", rev(fnms), rev(FI_main$fac_n)),
+      pch = 19, col = rev(fcols), pt.cex = 1.35, bty = "n", cex = 0.74, xpd = NA, y.intersp = 1.48)
+  plab("B")
+
+  # Row 2: 3-row lithostratigraphic strip in DEPTH (Stage, enclosed Event box, Formation, AFB)
+  par(mar = c(0.12, 4.8, 1.25, 0.8))
+  strat_panel(b_d, xl_d)
+
+  # Rows 3-5: PC1, PC2, PC3 depth series
+  ord_z <- order(D$z)
+  zz <- D$z[ord_z]
+  pc_specs <- list(
+    list(v = D$PC1[ord_z], lab = "PC1", col = "#1b7837", L = "C", yl = c(-4.8, 4.5), yat = c(-4, 0, 4)),
+    list(v = D$PC2[ord_z], lab = "PC2", col = "#b2182b", L = "D", yl = c(-3.2, 6.4), yat = c(-2, 0, 2, 4, 6)),
+    list(v = D$PC3[ord_z], lab = "PC3", col = "#2166ac", L = "E", yl = c(-4.6, 5.2), yat = c(-4, 0, 4))
+  )
+  for (j in seq_along(pc_specs)) {
+    ps <- pc_specs[[j]]
+    par(mar = c(0.22, 4.8, 0.22, 0.8))
+    plot(zz, ps$v, type = "n", xlim = xl_d, ylim = ps$yl, xaxs = "i", xaxt = "n", yaxt = "n", xlab = "", ylab = "")
+    axis(2, at = ps$yat)
+    abline(h = 0, col = "grey82", lty = 3, lwd = 0.7)
+    bounds_v(b_d, col = "grey55")
+    lines(zz, ps$v, col = ps$col, lwd = 0.48)
+    mtext(ps$lab, side = 2, line = 2.8, las = 0, cex = 0.90)
+    plab(ps$L, inside = TRUE)
+    box()
+  }
+
+  # Row 6: Panel F - Depth-domain electrofacies stratigraphy (5-m Gaussian moving shares + bottom sample column)
+  # Gaussian weights with sd = 5 m / sqrt(12) (same variance as a 5-m equal-weight window), cut at 3 sd
+  zw_grid <- seq(xl_d[1], xl_d[2], by = 0.25)
+  sd_w <- 5 / sqrt(12)
+  ok_f <- !is.na(D$fac_all)
+  z_f <- D$z[ok_f]
+  f_f <- D$fac_all[ok_f]
+  F_depth <- matrix(NA_real_, length(zw_grid), 6)
+  for (g in seq_along(zw_grid)) {
+    d <- z_f - zw_grid[g]
+    w <- exp(-0.5 * (d / sd_w)^2)
+    w[abs(d) > 3 * sd_w] <- 0
+    if (sum(w > 0) >= 3) {
+      for (k in 1:6) {
+        F_depth[g, k] <- 100 * sum(w * (f_f == k)) / sum(w)
+      }
+    }
+  }
+
+  par(mar = c(2.9, 4.8, 0.22, 0.8))
+  plot(NA, xlim = xl_d, ylim = c(-22, 102), xaxs = "i", yaxs = "i", yaxt = "n", xlab = "", ylab = "")
+  axis(2, at = c(0, 25, 50, 75, 100), labels = c("0", "25", "50", "75", "100"))
+  mtext("Facies share (%)", side = 2, line = 2.8, las = 0, cex = 0.90)
+  mtext("Depth (m)", side = 1, line = 1.75)
+  cum_y <- matrix(0, nrow = length(zw_grid), ncol = 7)
+  for (j in 1:6) {
+    cum_y[, j + 1] <- cum_y[, j] + F_depth[, ord_bar[j]]
+  }
+  for (j in 1:6) {
+    polygon(c(zw_grid, rev(zw_grid)), c(cum_y[, j], rev(cum_y[, j + 1])),
+        col = fcols_stk[j], border = NA)
+  }
+  D_ord <- D[ord_z, ]
+  dz_half <- pmin(c(diff(D_ord$z) / 2, 0.08), 0.3)
+  ok_c <- !is.na(D_ord$fac_all)
+  rect(D_ord$z[ok_c] - dz_half[ok_c], -20, D_ord$z[ok_c] + dz_half[ok_c], -3,
+      col = fcols[D_ord$fac_all[ok_c]], border = NA)
+  abline(h = -1.5, col = "white", lwd = 2.0); abline(h = -1.5, col = "grey35", lwd = 0.7)
+  segments(b_d[c("flag", "sst", "Orcadia")], -22, b_d[c("flag", "sst", "Orcadia")], 102, lty = 3, col = "white", lwd = 1.1)
+  segments(b_d[["AFB"]], -22, b_d[["AFB"]], 102, col = afb_col, lwd = 1.5)
+  bg_text(xl_d[1] + 0.008 * diff(xl_d), 96, "F", adj = c(0, 1), cex = 1.15, col = "black", font = 2)
+  bg_text(xl_d[2] - 0.010 * diff(xl_d), 96,
+      "Top: 5-m Gaussian moving share; bottom: sample electrofacies column",
+      adj = c(1, 1), cex = 0.78, col = "grey10", pad_x = 0.55, pad_y = 0.42)
+  box()
+})
+
+# Precompute 405-kyr tracked-ridge extraction & TimeOpt quantile helper for Fig. 5 ####
 q95_cols <- function(M, p = 0.95) {
   out <- numeric(ncol(M))
   for (j in seq_len(ncol(M))) {
@@ -610,74 +785,96 @@ q95_cols <- function(M, p = 0.95) {
   }
   out
 }
-make_figure("Fig04_timeopt", 100, function() {
+trk <- cbind(am[, 1], am[, 2])[seq(1, nrow(am), 10), ]
+ex405_d <- as.matrix(extract_signal(tracked_cycle_curve = trk, wavelet = URAN_wt, period_up = 1.2, period_down = 0.8,
+    add_mean = FALSE, tracked_cycle_period = 405, extract_cycle = 405))
+
+# Fig. 5 (NEW COMBINED AGE-MODEL PLATE, Section 4.2): Stacked TimeOpt (A above B) + Depth CWT & Age Model (C-E) ####
+make_figure("Fig05_age_model", 238, function() {
   a <- readRDS(file.path(tos_dir, "calib_shape_minimal_ar1.rds"))
   b <- readRDS(file.path(tos_dir, "calib_shape_minimal_pl.rds"))
   r <- a$res
   n95 <- q95_cols(a$M, 0.95)
   p95 <- q95_cols(b$M, 0.95)
   sr_rng <- range(am[, 3])
-  layout(matrix(1:3, 3), heights = c(1, 0.62, 0.24))
-  par(oma = c(0, 0, 0, 0))
-  par(mar = c(0.4, 3.8, 1.6, 1))
-  yl <- c(0, max(c(r$r2opt, n95, p95)) * 1.08)
-  plot(r$rate, r$r2opt, type = "n", xlim = c(0, 60), ylim = yl, xaxt = "n", xlab = "", ylab = "", xaxs = "i",
-      yaxs = "i")
-  rect(sr_rng[1], -1, sr_rng[2], 1, col = adjustcolor(cc[["e405"]], 0.12), border = NA)
+  i_pk <- which.min(r$p[r$rate >= 6 & r$rate <= 30]) + sum(r$rate < 6)
+  sr_pk <- r$rate[i_pk]
+  r2_pk <- r$r2opt[i_pk]
+
+  # 2-col layout: A & B stacked in col 1 (aligned with C-E, leaving generous right whitespace); mean-power+cbar in col 2
+  m_lay <- rbind(
+    c(1, 0),
+    c(2, 0),
+    c(3, 0),
+    c(4, 0),
+    c(5, 6),
+    c(7, 8),
+    c(9, 0),
+    c(10, 0)
+  )
+  layout(m_lay, widths = c(0.79, 0.21), heights = c(0.84, 0.94, 0.34, 0.48, 0.78, 1.70, 0.62, 0.68))
+  par(oma = c(2.4, 0, 0, 0))
+
+  # A: TimeOpt r2_opt vs same-rate red noise (stacked directly above B, aligned to C-E)
+  par(mar = c(0.25, 4.6, 1.25, 0))
+  yl_to <- c(0, max(c(r$r2opt, n95, p95)) * 1.08)
+  plot(r$rate, r$r2opt, type = "n", xlim = c(0, 60), ylim = yl_to, xaxt = "n", xlab = "", ylab = "", xaxs = "i", yaxs = "i")
+  rect(sr_rng[1], -1, sr_rng[2], 1, col = adjustcolor(cc[["e405"]], 0.14), border = NA)
   polygon(c(r$rate, rev(r$rate)), c(n95, rep(0, length(n95))), col = "grey85", border = NA)
+  abline(v = sr_pk, lty = 3, col = "grey30", lwd = 0.9)
   lines(r$rate, p95, lty = 2, col = cc[["e100"]], lwd = 1.1)
-  lines(r$rate, r$r2opt, lwd = 1.6)
-  title(ylab = "r²opt", line = 2.5)
+  lines(r$rate, r$r2opt, lwd = 1.55)
+  points(sr_pk, r2_pk, pch = 19, cex = 0.75, col = "black")
+  text(sr_pk + 0.9, yl_to[2] * 0.82, sprintf("%.1f cm/kyr", sr_pk), adj = c(0, 0.5), font = 2, cex = 0.86, col = "black")
+  title(ylab = expression(r[opt]^2), line = 2.6)
   box()
-  plab("A")
-  par(mar = c(3, 3.8, 0.3, 1))
-  plot(r$rate, r$p, type = "n", log = "y", xlim = c(0, 60), ylim = c(0.004, 1), xlab = "", ylab = "", yaxt = "n",
-      xaxs = "i")
-  rect(sr_rng[1], 1e-6, sr_rng[2], 10, col = adjustcolor(cc[["e405"]], 0.12), border = NA)
-  abline(h = 0.05, lty = 3)
+  plab("A", "TimeOpt fit vs red noise")
+
+  # B: TimeOpt same-rate p-value (directly beneath A, sharing x-axis)
+  par(mar = c(2.55, 4.6, 1.10, 0))
+  plot(r$rate, r$p, type = "n", log = "y", xlim = c(0, 60), ylim = c(0.004, 1), xlab = "", ylab = "", yaxt = "n", xaxs = "i")
+  rect(sr_rng[1], 1e-6, sr_rng[2], 10, col = adjustcolor(cc[["e405"]], 0.14), border = NA)
+  abline(h = 0.05, lty = 3, col = "grey30")
+  abline(v = sr_pk, lty = 3, col = "grey30", lwd = 0.9)
   lines(r$rate, r$p, lwd = 1.2)
-  lines(r$rate, b$res$p, col = cc[["e100"]], lty = 2, lwd = 1)
+  lines(r$rate, b$res$p, col = cc[["e100"]], lty = 2, lwd = 1.0)
+  points(sr_pk, r$p[i_pk], pch = 19, cex = 0.75, col = "black")
   axis(2, at = c(0.005, 0.05, 0.5), labels = c("0.005", "0.05", "0.5"), las = 1)
-  title(ylab = "Same-rate p", line = 2.5)
-  title(xlab = "Mean sedimentation rate (cm/kyr)", line = 1.8)
-  plab("B")
-  par(mar = c(0, 0, 0, 0))
-  plot.new()
-  legend("center", c("record", "AR(1) noise, 95th percentile", "power-law noise, 95th percentile",
-      "rate range of the final age model"),
-      lty = c(1, NA, 2, NA), lwd = c(1.6, NA, 1.1, NA), pch = c(NA, 15, NA, 15),
-      col = c("black", "grey85", cc[["e100"]], adjustcolor(cc[["e405"]], 0.25)),
-      pt.cex = c(1, 2.2, 1, 2.2), ncol = 2, bty = "n")
-})
+  title(ylab = "Same-rate p", line = 2.6)
+  title(xlab = "Mean sedimentation rate (cm/kyr)", line = 1.55)
+  box()
+  plab("B", "Same-rate significance")
 
+  # Row 3: Shared outside TimeOpt legend (clean 2x2 grid centred under A & B)
+  par(mar = c(0.05, 4.6, 0.05, 0)); plot.new()
+  legend("center",
+      c("record", "AR(1) noise (95th pct.)", "power-law noise (95th pct.)", "405-kyr ridge sed. rate (4.5-17.7 cm/kyr)"),
+      lty = c(1, NA, 2, NA), lwd = c(1.55, NA, 1.1, NA), pch = c(NA, 15, NA, 15),
+      col = c("black", "grey85", cc[["e100"]], adjustcolor(cc[["e405"]], 0.30)),
+      pt.cex = c(1, 1.7, 1, 1.7), ncol = 2, bty = "n", cex = 0.80, x.intersp = 0.7, xpd = NA)
 
-# Fig. 5: Square-root uranium in the depth domain, 405-kyr ridge and age model ####
-trk <- cbind(am[, 1], am[, 2])[seq(1, nrow(am), 10), ]
-ex405_d <- as.matrix(extract_signal(tracked_cycle_curve = trk, wavelet = URAN_wt, period_up = 1.2, period_down = 0.8,
-    add_mean = FALSE, tracked_cycle_period = 405, extract_cycle = 405))
-make_figure("Fig05_depth_cwt", 178, function() {
-  layout(matrix(c(1, 0, 2, 3, 4, 5, 6, 0, 7, 0), 5, byrow = TRUE), widths = c(1, 0.17),
-      heights = c(0.5, 0.95, 1.9, 0.62, 0.62))
-  par(oma = c(2.6, 0, 0, 4.4))
-  par(mar = c(0.1, 5.2, 1.4, 0))
+  # Row 3: 3-row stratigraphic strip in depth
+  par(mar = c(0.08, 4.6, 1.15, 0))
   strat_panel(b_d, xl_d)
-  par(mar = c(0, 5.2, 0.1, 0))
+
+  # Row 4: C (top) - sqrt(U) & tracked 405-kyr ridge in depth + right legend
+  par(mar = c(0, 4.6, 0.08, 0))
   yr <- range(URAN[, 2])
   plot(URAN, type = "n", xlim = xl_d, ylim = c(yr[1], yr[2] * 1.1), xaxs = "i", xaxt = "n", xlab = "", ylab = "")
-  title(ylab = expression(sqrt(U)), line = 2.6)
+  title(ylab = expression(sqrt(U) ~ "(" * sqrt(ppm) * ")"), line = 2.5)
   bounds_v(b_d)
   lines(URAN, col = "grey45", lwd = 0.45)
   m0 <- mean(URAN[, 2])
-  lines(ex405_d[, 1], m0 + 2 * ex405_d[, 2], col = cc[["e405"]], lwd = 1.8)
-  plab("A", inside = TRUE)
-  # Legend of the data curve beside the panel
-  par(mar = c(0, 0.6, 0.1, 0))
-  plot.new()
-  segments(0.02, 0.78, 0.2, 0.78, col = "grey45", lwd = 0.8)
-  text(0.25, 0.78, expression(sqrt(U)), adj = c(0, 0.5))
-  segments(0.02, 0.55, 0.2, 0.55, col = cc[["e405"]], lwd = 1.8)
-  text(0.25, 0.55, "405-kyr ecc.\nalong the tracked\nridge (amplitude\n\u00d7 2)", adj = c(0, 1), xpd = NA)
-  par(mar = c(0, 5.2, 0, 0))
+  lines(ex405_d[, 1], m0 + 2 * ex405_d[, 2], col = cc[["e405"]], lwd = 1.7)
+  plab("C", inside = TRUE)
+  par(mar = c(0, 0.5, 0.08, 0.2)); plot.new()
+  segments(0.02, 0.78, 0.22, 0.78, col = "grey45", lwd = 0.8)
+  text(0.28, 0.78, expression(sqrt(U)), adj = c(0, 0.5), cex = 0.88)
+  segments(0.02, 0.54, 0.22, 0.54, col = cc[["e405"]], lwd = 1.7)
+  text(0.28, 0.54, "405-kyr ecc.\n(tracked ridge,\nampl. \u00d7 2)", adj = c(0, 1), cex = 0.84, xpd = NA)
+
+  # Row 5: Depth CWT scalogram + Mean power & colourbar
+  par(mar = c(0, 4.6, 0, 0))
   yl <- log2(c(0.5, 256))
   zl <- scalogram_img(URAN_wt, ylim = yl, xlim = xl_d, xaxt = "n")
   at <- c(1, 2, 4, 8, 16, 32, 64, 128)
@@ -688,40 +885,47 @@ make_figure("Fig05_depth_cwt", 178, function() {
   rat <- c(1, 100 / 405, 30.6 / 405, 19.8 / 405)
   lab <- c("405-kyr ecc. (tracked ridge)", "~100-kyr ecc.", "obliquity (~30.6 kyr)", "precession (~19.8 kyr)")
   for (j in seq_along(rat)) {
-    lines(am[, 1], log2(am[, 2] * rat[j]), col = "white", lwd = if (j == 1) { 2.2 } else { 1.2 },
+    lines(am[, 1], log2(am[, 2] * rat[j]), col = "white", lwd = if (j == 1) { 2.1 } else { 1.15 },
         lty = if (j == 1) { 1 } else { 2 })
     xlab_at <- 2990
-    text(xlab_at, log2(approx(am[, 1], am[, 2], xlab_at)$y * rat[j]), lab[j], col = "white", adj = c(0, -0.9), font = 2)
+    y_lbl <- log2(approx(am[, 1], am[, 2], xlab_at)$y * rat[j]) + 0.34
+    dark_pill_text(xlab_at, y_lbl, lab[j], col = "white", adj = c(0, 0.5), cex = 0.88)
   }
-  par(mar = c(0, 0, 0, 0))
+  par(mar = c(0, 0.30, 0, 4.5))
   plot(URAN_wt$Power.avg, log2(URAN_wt$Period), type = "l", ylim = yl, yaxs = "i", yaxt = "n", xlab = "", ylab = "",
       lwd = 1, xaxt = "n")
-  axis(1, mgp = c(1.4, 0.25, 0), tcl = -0.2)
-  mtext("Mean power", side = 1, line = 1.2)
+  pw_tk <- pretty(range(URAN_wt$Power.avg), 3)
+  pw_tk <- pw_tk[pw_tk > 0 & pw_tk <= max(URAN_wt$Power.avg) * 1.02]
+  axis(1, at = pw_tk, mgp = c(1.4, 0.25, 0), tcl = -0.2)
+  mtext("Mean power", side = 1, line = 1.2, cex = 0.88)
   pm <- median(am[, 2]) * rat
-  abline(h = log2(pm), col = c(cc[["e405"]], cc[["e100"]], cc[["obl"]], cc[["prec"]]), lty = 2, lwd = 1)
-  bg_text(par("usr")[2] - 0.03 * diff(par("usr")[1:2]), log2(pm), c("405-kyr ecc.", "~100-kyr ecc.", "obl.", "prec."),
-      adj = c(1, -0.3), cex = 0.85, col = c(cc[["e405"]], cc[["e100"]], cc[["obl"]], cc[["prec"]]))
-  cbar_right(zl)
-  par(mar = c(0, 5.2, 0, 0))
+  abline(h = log2(pm), col = c(cc[["e405"]], "#b34700", cc[["obl"]], cc[["prec"]]), lty = 2, lwd = 1)
+  bg_text(par("usr")[2] - 0.03 * diff(par("usr")[1:2]), log2(pm), c("405-kyr", "~100-kyr", "obl.", "prec."),
+      adj = c(1, -0.3), cex = 0.82, col = c(cc[["e405"]], "#b34700", cc[["obl"]], cc[["prec"]]))
+  cbar_right(zl, off = 0.05, wd = 0.08, cex = 0.86)
+
+  # Row 6: D - Sedimentation rate
+  par(mar = c(0, 4.6, 0, 0))
   plot(am[, 1], am[, 3], type = "n", xlim = xl_d, ylim = c(floor(min(am[, 3])) - 1, 20), xaxs = "i", xaxt = "n",
       xlab = "", ylab = "", yaxt = "n")
   axis(2, at = c(4, 8, 12, 16))
-  title(ylab = "Sed. rate (cm/kyr)", line = 2.6)
+  title(ylab = "Sed. rate\n(cm/kyr)", line = 2.3)
   bounds_v(b_d)
   abline(h = sr_mean, lty = 2, col = "grey40")
   lines(am[, 1], am[, 3], lwd = 1.6, col = cc[["e405"]])
-  text(3200, sr_mean, sprintf("mean %.1f cm/kyr", sr_mean), adj = c(0, -0.5), col = "grey30")
-  plab("B", inside = TRUE)
-  par(mar = c(0, 5.2, 0, 0))
+  text(3200, sr_mean, sprintf("mean %.1f cm/kyr", sr_mean), adj = c(0, -0.5), col = "grey30", cex = 0.90)
+  plab("D", inside = TRUE)
+
+  # Row 7: E - Age-depth curve
+  par(mar = c(0.1, 4.6, 0, 0))
   plot(am[, 1], am[, 4], type = "n", xlim = xl_d, ylim = c(0, max(am[, 4]) * 1.06), xaxs = "i", xlab = "", ylab = "",
       yaxt = "n")
-  axis(2, at = seq(0, 4000, 1000))
+  axis(2, at = seq(0, 5000, 1000))
   title(ylab = "Time (kyr)", line = 2.6)
   bounds_v(b_d)
   lines(am[, 1], am[, 4], lwd = 1.6)
-  plab("C", inside = TRUE)
-  mtext("Depth (m)", side = 1, line = 1.7)
+  plab("E", inside = TRUE)
+  mtext("Depth (m)", side = 1, line = 1.65)
 })
 
 # Fig. 6: Astronomical cycles in the tuned square-root uranium record ####
@@ -770,14 +974,17 @@ make_figure("Fig06_cycles_time", 182, function() {
   for (j in seq_len(nrow(bands))) {
     segments(xl_t[1], log2(c(bands$lo[j], bands$hi[j])), xl_t[2], log2(c(bands$lo[j], bands$hi[j])),
         col = adjustcolor("white", 0.6), lty = 3, lwd = 0.7)
-    text(xl_t[1] + 0.045 * diff(xl_t), log2(sqrt(bands$lo[j] * bands$hi[j])), bands$lab[j], col = "white", adj = c(0, 0.5), font = 2)
+    dark_pill_text(xl_t[1] + 0.045 * diff(xl_t), log2(sqrt(bands$lo[j] * bands$hi[j])), bands$lab[j],
+        col = "white", adj = c(0, 0.5), cex = 0.92)
   }
   abline(v = b_t[c("flag", "sst", "Orcadia")], lty = 3, col = "white", lwd = 0.9)
   abline(v = b_t[["AFB"]], col = afb_col, lwd = 1.2)
-  par(mar = c(0.3, 0, 0.3, 0))
+  par(mar = c(0.3, 0.25, 0.3, 0))
   plot(URAN_time_wt_long$Power.avg, log2(URAN_time_wt_long$Period), type = "l", ylim = yl, yaxs = "i", yaxt = "n",
       xlab = "", ylab = "", lwd = 1, xaxt = "n")
-  axis(1, mgp = c(1.4, 0.25, 0), tcl = -0.2)
+  pw6_tk <- pretty(range(URAN_time_wt_long$Power.avg), 3)
+  pw6_tk <- pw6_tk[pw6_tk > 0 & pw6_tk <= max(URAN_time_wt_long$Power.avg) * 1.02]
+  axis(1, at = pw6_tk, mgp = c(1.4, 0.25, 0), tcl = -0.2)
   mtext("Mean power", side = 1, line = 1.2)
   u <- par("usr")
   rect(u[1], log2(bands$lo), u[2], log2(bands$hi), col = adjustcolor(bands$col, 0.25), border = NA)
@@ -856,8 +1063,8 @@ cwt_time_panel <- function(w, letter, name = NULL, band_labels = TRUE, lab_x = 0
     segments(xl_t[1], log2(c(t_bands$lo[j], t_bands$hi[j])), xl_t[2], log2(c(t_bands$lo[j], t_bands$hi[j])),
         col = adjustcolor("white", 0.6), lty = 3, lwd = 0.7)
     if (band_labels) {
-      text(xl_t[1] + lab_x * diff(xl_t), log2(sqrt(t_bands$lo[j] * t_bands$hi[j])), t_bands$lab[j], col = "white", adj = c(0, 0.5),
-          font = 2, cex = lab_cex)
+      dark_pill_text(xl_t[1] + lab_x * diff(xl_t), log2(sqrt(t_bands$lo[j] * t_bands$hi[j])), t_bands$lab[j],
+          col = "white", adj = c(0, 0.5), cex = lab_cex)
     }
   }
   abline(v = b_t[c("flag", "sst", "Orcadia")], lty = 3, col = "white", lwd = 0.9)
@@ -886,7 +1093,9 @@ power_panel <- function(w, letter = NULL, xaxis = TRUE, zl = NULL, band_lab = FA
     bg_text(u[2] - 0.03 * diff(u[1:2]), log2(sqrt(t_bands$lo * t_bands$hi)), t_abbr, adj = c(1, 0.5), cex = 0.85,
         col = "black")
   }
-  axis(1, mgp = c(1.4, 0.2, 0), tcl = -0.2, cex.axis = 0.9)
+  pw_p_tk <- pretty(range(w$Power.avg), 3)
+  pw_p_tk <- pw_p_tk[pw_p_tk > 0 & pw_p_tk <= max(w$Power.avg) * 1.02]
+  axis(1, at = pw_p_tk, mgp = c(1.4, 0.2, 0), tcl = -0.2, cex.axis = 0.9)
   if (xaxis) {
     mtext("Mean power", side = 1, line = 1.2)
   }
@@ -898,10 +1107,9 @@ power_panel <- function(w, letter = NULL, xaxis = TRUE, zl = NULL, band_lab = FA
   }
 }
 
-# Supplementary Fig. 6: ~1.2- and ~2.4-Myr cycles band-pass filtered from the tuned square-root uranium record
+# Supplementary Fig. 8: ~1.2- and ~2.4-Myr cycles band-pass filtered from the tuned square-root uranium record
 # and from the corresponding orbital amplitude envelopes (obliquity for ~1.2 Myr; ~100-kyr and 405-kyr eccentricity for ~2.4 Myr) ####
-# Taner filters on the bands of the mean-power peaks (1.0-1.55 and 1.9-3.2 Myr); shown without an astronomical
-# attribution, because the record spans at most ~4 and ~2.7 such cycles
+# Taner filters on the bands of the mean-power peaks (1.0-1.55 and 1.9-3.2 Myr; peaks at 1.34 and 2.21 Myr)
 f405_env_h <- hilbert(FU$f405, genplot = FALSE, verbose = FALSE)
 long_f <- list(
   taner(FU$x, flow = 1 / 1550, fhigh = 1 / 1000, roll = 10^10, xmax = 1 / 500, addmean = FALSE, genplot = FALSE, verbose = FALSE),
@@ -911,7 +1119,7 @@ long_am_obl  <- taner(FU$obl_h,  flow = 1 / 1550, fhigh = 1 / 1000, roll = 10^10
 long_am_100  <- taner(FU$f100_h, flow = 1 / 3200, fhigh = 1 / 1900, roll = 10^10, xmax = 1 / 500, addmean = FALSE, genplot = FALSE, verbose = FALSE)
 long_am_405  <- taner(f405_env_h, flow = 1 / 3200, fhigh = 1 / 1900, roll = 10^10, xmax = 1 / 500, addmean = FALSE, genplot = FALSE, verbose = FALSE)
 
-make_figure("FigS06_long_cycles", 180, function() {
+make_figure("FigS08_long_cycles", 180, function() {
   layout(matrix(1:5, 5), heights = c(0.54, 1.05, 1.05, 1.05, 1.18))
   par(oma = c(2.6, 0, 0, 12.8))
   par(mar = c(0.25, 4.6, 1.4, 0.2))
@@ -986,26 +1194,7 @@ make_figure("FigS06_long_cycles", 180, function() {
   mtext("Time (kyr; floating, 0 = top of the record)", side = 1, line = 1.7)
 })
 
-# Supplementary Fig. 7: square-root uranium in the floating time domain (same CWT and layout as Fig. 6) ####
-make_figure("FigS07_cwt_sqrtU_time", 150, function() {
-  layout(matrix(c(1, 0, 2, 0, 3, 4), 3, byrow = TRUE), widths = c(1, 0.15), heights = c(0.48, 0.75, 1.75))
-  par(oma = c(2.6, 0, 0, 4.4))
-  par(mar = c(0.3, 5.2, 1.4, 0))
-  strat_panel(b_t, xl_t)
-  par(mar = c(0, 5.2, 0.3, 0))
-  plot(URAN_time, type = "n", xlim = xl_t, xaxs = "i", xaxt = "n", xlab = "", ylab = "")
-  title(ylab = expression(sqrt(U)), line = 2.6)
-  bounds_v(b_t, col = "grey55")
-  lines(URAN_time, col = "grey15", lwd = 0.6)
-  par(mar = c(0.3, 5.2, 0, 0))
-  zl <- cwt_time_panel(URAN_time_wt_long, NULL)
-  axis(1)
-  mtext("Time (kyr; floating, 0 = top of the record)", side = 1, line = 1.7)
-  par(mar = c(0.3, 0, 0, 0))
-  power_panel(URAN_time_wt_long, zl = zl)
-})
-
-# Supplementary Fig. 8: wavelet spectra of the accessory proxies (same CWT and layout as Fig. 6) ####
+# Supplementary Fig. 9: wavelet spectra of the accessory spectral gamma-ray proxies (same CWT and layout as Fig. 6) ####
 acc_list <- list(list(x = FGR$x, name = expression(bold(sqrt("GR")))), list(x = FUT$x, name = "U/Th"),
     list(x = FTK$x, name = "Th/K"), list(x = linterp(Th_time, genplot = FALSE, verbose = FALSE), name = "Th"),
     list(x = linterp(K_time, genplot = FALSE, verbose = FALSE), name = "K"))
@@ -1014,7 +1203,7 @@ for (.i_acc in seq_along(acc_list)) {
   acc_wt[.i_acc] <- list(analyze_wavelet(acc_list[[.i_acc]]$x, lowerPeriod = 2, upperPeriod = 4096, omega_nr = 10,
       verbose = FALSE))
 }
-make_figure("FigS08_cwt_accessory", 226, function() {
+make_figure("FigS09_cwt_accessory", 226, function() {
   n <- length(acc_wt)
   m <- matrix(0, n + 1, 2)
   m[1, 1] <- 1
@@ -1032,13 +1221,57 @@ make_figure("FigS08_cwt_accessory", 226, function() {
       axis(1)
       mtext("Time (kyr; floating, 0 = top of the record)", side = 1, line = 1.7)
     }
-    par(mar = c(if (i == n) { 0.3 } else { 0.7 }, 0, 1.15, 0))
+    par(mar = c(if (i == n) { 0.3 } else { 0.7 }, 0.25, 1.15, 0))
     power_panel(acc_wt[[i]], xaxis = (i == n), zl = zl, band_lab = FALSE)
   }
 })
 
-# Supplementary Fig. 12: age model of well 12/13-1 ####
-make_figure("FigS12_age_models", 105, function() {
+# Supplementary Fig. 10 (petrophysics): time-domain CWT scalograms of compaction-detrended U-free logs ####
+# Proves sustained orbital pacing in Stage 2 (upper Orcadia) and Stage 3c (Eday Marl) directly in raw physical logs
+# (D_pet is built once at the top of this script via build_petro_df())
+
+t_pet <- seq(0, floor(max(D_pet$t)), by = 1.5)
+ord_pet <- order(D_pet$t)
+mk_pet_ts <- function(v) {
+  y <- approx(D_pet$t[ord_pet], v[ord_pet], t_pet, rule = 2)$y
+  cbind(t_pet, (y - mean(y, na.rm = TRUE)) / sd(y, na.rm = TRUE))
+}
+pet_list <- list(
+    list(x = mk_pet_ts(D_pet$dlr_dt),  name = expression(bold("Passey " * Delta * "log R (U-free organic)"))),
+    list(x = mk_pet_ts(D_pet$RHOB_dt), name = "Bulk density, RHOB (detrended)"),
+    list(x = mk_pet_ts(D_pet$DT_dt),   name = "Sonic transit time, DT (detrended)"),
+    list(x = mk_pet_ts(D_pet$PEF),     name = "Photoelectric factor, PEF"),
+    list(x = mk_pet_ts(D_pet$CGR),     name = "Computed gamma-ray, CGR (U-free)"))
+pet_wt <- vector("list", length(pet_list))
+for (.i_pet in seq_along(pet_list)) {
+  pet_wt[.i_pet] <- list(analyze_wavelet(pet_list[[.i_pet]]$x, lowerPeriod = 4, upperPeriod = 4096, omega_nr = 10,
+      verbose = FALSE))
+}
+make_figure("FigS10_cwt_petrophysics", 226, function() {
+  n <- length(pet_wt)
+  m <- matrix(0, n + 1, 2)
+  m[1, 1] <- 1
+  for (i in seq_len(n)) {
+    m[i + 1, ] <- c(2 * i, 2 * i + 1)
+  }
+  layout(m, widths = c(1, 0.15), heights = c(0.48, rep(1, n)))
+  par(oma = c(2.6, 0, 0, 4.4))
+  par(mar = c(0.3, 5.2, 1.4, 0))
+  strat_panel(b_t, xl_t)
+  for (i in seq_len(n)) {
+    par(mar = c(if (i == n) { 0.3 } else { 0.7 }, 5.2, 1.15, 0))
+    zl <- cwt_time_panel(pet_wt[[i]], LETTERS[i], pet_list[[i]]$name, band_labels = TRUE, lab_cex = 0.80)
+    if (i == n) {
+      axis(1)
+      mtext("Time (kyr; floating, 0 = top of the record)", side = 1, line = 1.7)
+    }
+    par(mar = c(if (i == n) { 0.3 } else { 0.7 }, 0.25, 1.15, 0))
+    power_panel(pet_wt[[i]], xaxis = (i == n), zl = zl, band_lab = FALSE)
+  }
+})
+
+# Supplementary Fig. 7: final age model of well 12/13-1 ####
+make_figure("FigS07_age_model", 105, function() {
   layout(matrix(1:2, 2), heights = c(0.3, 1))
   par(oma = c(0, 0, 0, 0.6))
   par(mar = c(0.3, 5.2, 1.4, 0.4))
@@ -1126,6 +1359,8 @@ for (i in seq_along(pd_iv)) {
   }
 }
 print(round(100 * pd_tab, 2))
+dir.create(file.path(res_dir, "si_tables"), showWarnings = FALSE, recursive = TRUE)
+write.csv(round(100 * pd_tab, 1), file.path(res_dir, "si_tables", "fig09G_wavelet_shares.csv"))
 pd_sm <- matrix(NA_real_, nrow(pd), length(pd_cls))
 k_5m <- 2L * round(5 / median(diff(pd$depth)) / 2) + 1L
 for (j in seq_along(pd_cls)) {
@@ -1138,15 +1373,23 @@ for (j in seq_along(pd_cls)) {
   pd_cum[, j + 1] <- pd_cum[, j] + pd_sm[pd_ok, j]
 }
 
-# Fig. 7: tuned MTM spectrum and Devonian-window k ####
-make_figure("Fig07_precession_k", 128, function() {
+# Supplementary Fig. 17: tuned MTM spectrum and Devonian-window axial precession period P_k ####
+make_figure("FigS17_precession_k", 140, function() {
   fr <- c("k+s3" = -18.85, "k+s6" = -26.348, "k+g5" = 4.257452, "k+g2" = 7.452, "k+g4" = 17.916)
   term_period <- function(k, t) {
     1296 / (1296 / k + fr[[t]])
   }
   col_t <- c("k+s3" = "#7570b3", "k+s6" = "#3f3a8c", "k+g5" = "#1b9e77", "k+g2" = "#d95f02", "k+g4" = "#e7298a")
-  layout(matrix(1:2, 2), heights = c(1.15, 0.78))
+  layout(matrix(1:3, 3), heights = c(0.26, 1.05, 0.78))
   par(oma = c(0, 0, 0, 0))
+  # Row 1: dedicated outside legend strip completely above Panel A
+  par(mar = c(0, 3.8, 0.2, 1))
+  plot.new()
+  legend("center", c("spectrum", "AR(1) 90% / 99%", "AstroGeo22, 386 Ma (\u00b14%)", "Zeeden et al. (2023)",
+      "peak of best assignment", "peak of other assignments"),
+      lty = c(1, 2, 2, 3, NA, NA), col = c("black", "red3", "grey30", "red3", "black", "grey30"),
+      pch = c(NA, NA, NA, NA, 25, 25), pt.bg = c(NA, NA, NA, NA, "grey30", "white"),
+      ncol = 3, bty = "n", cex = 0.94, seg.len = 2.0)
   # A: multitaper spectrum of the tuned record with the peaks of the best assignment
   sp <- em$spec
   m <- sp$spectra[[1]]
@@ -1156,17 +1399,17 @@ make_figure("Fig07_precession_k", 128, function() {
   }
   P <- 1 / m[f, 1]
   yr <- range(c(rel(m$Power), 0))
-  yr[2] <- yr[2] + 0.36 * diff(yr)
-  par(mar = c(3, 3.8, 2.2, 1))
+  yr[2] <- yr[2] + 0.16 * diff(yr)
+  par(mar = c(3, 3.8, 2.0, 1))
   plot(P, rel(m$Power), type = "n", xlim = c(12, 40), ylim = yr, xaxs = "i", xlab = "", ylab = "")
   title(xlab = "Period (kyr)", line = 1.8)
   title(ylab = expression(log[10] ~ "(power / AR(1) fit)"), line = 2.4)
   for (t in names(fr)) {
     pp <- term_period(k_ag, t)
-    rect(pp * (1 - sp$tol), yr[1] - 1, pp * (1 + sp$tol), yr[2] - 0.22 * diff(yr),
+    rect(pp * (1 - sp$tol), yr[1] - 1, pp * (1 + sp$tol), yr[2] + 1,
         col = adjustcolor(col_t[[t]], 0.2), border = NA)
-    segments(pp, yr[1] - 1, pp, yr[2] - 0.22 * diff(yr), col = col_t[[t]], lty = 2, lwd = 0.8)
-    segments(term_period(20.70, t), yr[1] - 1, term_period(20.70, t), yr[2] - 0.22 * diff(yr),
+    segments(pp, yr[1] - 1, pp, yr[2] + 1, col = col_t[[t]], lty = 2, lwd = 0.8)
+    segments(term_period(20.70, t), yr[1] - 1, term_period(20.70, t), yr[2] + 1,
         col = "red3", lty = 3, lwd = 0.9)
     mtext(t, side = 3, line = 0.15, at = pp, col = col_t[[t]], font = 2,
         adj = if (t == "k+g2") { 1 } else if (t == "k+g5") { 0 } else { 0.5 })
@@ -1177,7 +1420,7 @@ make_figure("Fig07_precession_k", 128, function() {
   on_curve <- function(x) {
     approx(1 / m[, 1], log10(m$Power / m$AR1_fit), x)$y
   }
-  dy <- 0.042 * diff(yr)
+  dy <- 0.046 * diff(yr)
   oth <- NULL
   for (j in seq_along(em$solution_tables)[-1]) {
     a <- em$solution_tables[[j]]
@@ -1186,12 +1429,7 @@ make_figure("Fig07_precession_k", 128, function() {
   oth <- oth[!duplicated(round(oth$peak, 3)) & !(round(oth$peak, 3) %in% round(kt$peak, 3)), ]
   points(oth$peak, on_curve(oth$peak) + dy, pch = 25, bg = "white", col = col_t[oth$term], cex = 0.95, lwd = 1.1)
   points(kt$peak, on_curve(kt$peak) + dy, pch = 25, bg = col_t[kt$term], col = "black", cex = 1.3)
-  text(kt$peak, on_curve(kt$peak) + 2.05 * dy, sprintf("%.1f", kt$peak), font = 2, cex = 0.92)
-  legend("top", c("spectrum", "AR(1) 90% / 99%", "AstroGeo22, 386 Ma (±4%)", "Zeeden et al. (2023)",
-      "peak of best assignment", "peak of other assignments"),
-      lty = c(1, 2, 2, 3, NA, NA), col = c("black", "red3", "grey30", "red3", "black", "grey30"),
-      pch = c(NA, NA, NA, NA, 25, 25), pt.bg = c(NA, NA, NA, NA, "grey30", "white"),
-      ncol = 3, bg = adjustcolor("white", 0.94), box.col = NA, inset = c(0, 0.01), cex = 0.9)
+  text(kt$peak, on_curve(kt$peak) + 2.15 * dy, sprintf("%.1f", kt$peak), font = 2, cex = 0.94)
   plab("A")
   # B: k within the 19.5-23.5 kyr Devonian window
   b <- emk["both", ]
@@ -1209,7 +1447,7 @@ make_figure("Fig07_precession_k", 128, function() {
   xr <- range(c(k_ag_rng, 20.70, R$k - 2 * R$sd, R$k + 2 * R$sd)) + c(-0.15, 0.15)
   par(mar = c(3, 12, 1.8, 1))
   plot(NA, xlim = xr, ylim = c(0.4, ny + 0.6), yaxt = "n", xlab = "", ylab = "", yaxs = "i")
-  title(xlab = "Precession constant k (kyr)", line = 1.8)
+  title(xlab = expression("Axial precession period P"[k] * " (kyr)"), line = 1.8)
   rect(k_ag_rng[1], -9, k_ag_rng[2], 99, col = "grey88", border = NA)
   abline(v = k_ag, lty = 2, col = "grey25")
   abline(v = 20.70, lty = 3, col = "red3", lwd = 1.1)
@@ -1221,13 +1459,177 @@ make_figure("Fig07_precession_k", 128, function() {
   plab("B", "19.5-23.5 kyr window")
 })
 
-# Fig. 8 (file Fig09_events): The two event intervals on the same time scale, physical units, sqrt(U) on left y-axis, filtered cycles on right y-axis, outside-top-left A-G labels, right-side legends ####
-make_figure("Fig09_events", 232, function() {
+# Fig. 7: 405-kyr phase synthesis linking multi-log water balance, electrofacies & U-free INPEFA tracts ####
+make_figure("Fig07_phase_synthesis", 224, function() {
+  fcols <- fac_col
+  fnm_s <- fac_lab_compact
+  stc   <- c(FSST = "#e8a33d", LST = "#f3d77a", TST = "#7fb07f", HST = "#5b8fc7")
+  sfc   <- c(SB = "#d23c3c", T = "#2a78d6", MFS = "#1f8a4c")
+  ord_bar <- c(6, 5, 4, 3, 2, 1)
+
+  layout(matrix(1:9, ncol = 1), heights = c(0.54, 1.31, 0.24, 1.31, 0.26, 0.66, 1.24, 1.04, 1.16))
+  par(oma = c(0, 0, 0, 0))
+
+  # Row 1: 3-row stratigraphic header strip (no premature Stages 1-3 before Discussion Section 5.3)
+  par(mar = c(0.15, 4.8, 1.28, 0.8))
+  strat_panel(b_t, xl_t)
+
+  # Row 2: Panel A - 5.4-Myr 405-kyr overlay (sqrt(U) vs U-free multi-log composite & U-free Delta-log-R; strict gauge-hole QC)
+  par(mar = c(0.28, 4.8, 1.45, 0.8))
+  plot(NA, xlim = xl_t, ylim = c(-3.1, 3.1), xaxs = "i", xaxt = "n", xlab = "", ylab = "405-kyr z-score")
+  rect(c(-50, max(xl_t) - 250), -5, c(250, max(xl_t) + 50), 5, col = adjustcolor("grey86", 0.55), border = NA)
+  abline(h = 0, col = "grey75", lty = 3, lwd = 0.7)
+  bounds_v(b_t, col = "grey55")
+  lines(FI_main$dlr405[, 1], zsc(FI_main$dlr405[, 2]), col = "#d95f02", lwd = 1.5, lty = 2)
+  lines(FI_main$wb405[, 1],  zsc(FI_main$wb405[, 2]),  col = "#2166ac", lwd = 1.75)
+  lines(FI_main$u405[, 1],   zsc(FI_main$u405[, 2]),   col = "#b2182b", lwd = 1.95)
+  box()
+  plab("A", "405-kyr water-balance proxies (gauge hole)")
+
+  # Row 3: Outside legend for Panel A (full width, xpd = NA so never clipped!)
+  par(mar = c(0, 0.2, 0, 0.2)); plot.new()
+  legend("center",
+      c(expression("405-kyr " * sqrt(U) * " (anoxia)"),
+        "405-kyr U-free composite",
+        expression("405-kyr " * Delta * "log R (U-free)"),
+        "edge zone (250 kyr)"),
+      col = c("#b2182b", "#2166ac", "#d95f02", adjustcolor("grey86", 0.85)),
+      lwd = c(1.95, 1.75, 1.5, 7), lty = c(1, 1, 2, 1), horiz = TRUE, bty = "n", cex = 0.80, seg.len = 1.4, xpd = NA)
+
+  # Row 4: Panel B - 5.4-Myr 4th-order U-free multi-log composite INPEFA, ~100-kyr envelope & drying limbs
+  par(mar = c(2.65, 4.8, 1.15, 0.8))
+  plot(NA, xlim = xl_t, ylim = c(-3.3, 3.0), xaxs = "i", xlab = "", ylab = "z-score")
+  mtext("Time (kyr; floating, 0 = top of the record)", side = 1, line = 1.65)
+  Z4 <- FI_main$Z4; t2_bt <- FI_main$t2_bt
+  for (k in seq_len(nrow(Z4) - 1)) {
+    if (Z4$type[k] == "max") {
+      tb <- t2_bt[Z4$i[k]]; tt <- t2_bt[Z4$i[k + 1]]
+      rect(min(tb, tt), -5, max(tb, tt), 5, col = adjustcolor("#f3d77a", 0.48), border = NA)
+    }
+  }
+  rect(c(-50, max(xl_t) - 250), -5, c(250, max(xl_t) + 50), 5, col = adjustcolor("grey86", 0.55), border = NA)
+  abline(h = 0, col = "grey75", lty = 3, lwd = 0.7)
+  sf4 <- FI_main$sf4
+  abline(v = sf4$t[sf4$s == "SB"], col = sfc["SB"], lwd = 1.0)
+  bounds_v(b_t, col = "grey55")
+  lines(FI_main$u100_e405[, 1], zsc(FI_main$u100_e405[, 2]), col = "#2166ac", lwd = 1.50)
+  lines(FI_main$u405[, 1],      zsc(FI_main$u405[, 2]),      col = "#b2182b", lwd = 1.40, lty = 2)
+  lines(t2_bt,                  zsc(FI_main$I4_ild),         col = "grey10",  lwd = 2.0)
+  box()
+  plab("B", "4th-order INPEFA (U-free multi-log composite) & 405-kyr sequences")
+
+  # Row 5: Outside legend for Panel B (short crisp labels + xpd = NA so never clipped!)
+  par(mar = c(0, 0.2, 0.05, 0.2)); plot.new()
+  legend("center",
+      c("INPEFA (U-free comp.)", "405-kyr env. (~100-kyr)", expression("405-kyr " * sqrt(U)),
+        "drying (SB to T)", "SB"),
+      col = c("grey10", "#2166ac", "#b2182b", adjustcolor("#f3d77a", 0.85), sfc["SB"]),
+      lwd = c(2.0, 1.50, 1.40, 7, 1.2), lty = c(1, 1, 2, 1, 1), horiz = TRUE, bty = "n", cex = 0.78, seg.len = 1.25, xpd = NA)
+
+  # Rows 6-9: Panel C - 4 vertically locked tracks on one 405-kyr eccentricity phase axis (0 -> 360 deg forward in time)
+  ph <- 0:360
+  infl_box <- function() rect(c(60, 240), -9, c(120, 300), 9, col = adjustcolor("grey88", 0.72), border = NA)
+  rmar <- 13.0
+
+  # C1: Idealised 405-kyr eccentricity cosine & circular-mean INPEFA sequence surfaces
+  par(mar = c(0.22, 4.8, 2.25, rmar))
+  plot(ph, cos(ph * pi / 180), type = "n", xlim = c(0, 360), ylim = c(-1.25, 1.25),
+      xaxs = "i", xaxt = "n", yaxt = "n", xlab = "", ylab = "Ecc.")
+  infl_box()
+  lines(ph, cos(ph * pi / 180), lwd = 1.9, col = "#d6604d")
+  # Space MFS/SB labels subtly if close (SB ~ 36 deg, MFS ~ 27 deg)
+  s_adj <- c(SB = 0.0, T = 0.5, MFS = 1.0)
+  for (s in c("SB", "T", "MFS")) {
+    m <- FI_main$sf_ph_u4[s, "mean"]
+    abline(v = m, col = sfc[s], lwd = 1.7, lty = c(SB = 1, T = 2, MFS = 3)[s])
+    mtext(s, side = 3, line = 0.14, at = m, adj = s_adj[s], col = sfc[s], cex = 0.80, font = 2)
+  }
+  box()
+  mtext("C", side = 3, adj = 0, line = 1.15, font = 2, cex = 1.15, at = grconvertX(par("fig")[1] + 0.004, "ndc", "user"))
+  mtext("Mean 405-kyr cycle (logs, electrofacies & U-free tracts)", side = 3, adj = 0, line = 1.20,
+      at = grconvertX(par("fig")[1] + 0.028, "ndc", "user"))
+  u <- par("usr")
+  legend(u[2] + 0.025 * diff(u[1:2]), mean(u[3:4]), yjust = 0.5,
+      c("SB", "T", "MFS (highstand)"),
+      col = sfc[c("SB", "T", "MFS")], lwd = 1.7, lty = c(1, 2, 3), bty = "n", cex = 0.75, xpd = NA, seg.len = 1.45)
+
+  # C2: Clean ribbon-free, dot-free circular-mean multi-log water-balance curves
+  par(mar = c(0.22, 4.8, 0.18, rmar))
+  vm <- FI_main$vm405
+  plot(NA, xlim = c(0, 360), ylim = c(-0.78, 1.12), xaxs = "i", xaxt = "n", xlab = "", ylab = "Logs (z)")
+  infl_box()
+  abline(h = 0, col = "grey65", lty = 3, lwd = 0.7)
+  abline(v = 180, col = "grey60", lty = 2, lwd = 0.7)
+  lines(vm$grid, vm$ThK$mean,   col = "#7570b3", lwd = 1.5, lty = 1)
+  lines(vm$grid, vm$nRHOB$mean, col = "#2166ac", lwd = 1.75, lty = 1)
+  lines(vm$grid, vm$dlr$mean,   col = "#d95f02", lwd = 1.75, lty = 2)
+  lines(vm$grid, vm$U$mean,     col = "#b2182b", lwd = 2.1, lty = 1)
+  text(8,   1.00, "wet / anoxic / expanded", adj = c(0, 0.5), cex = 0.78, col = "grey25", font = 3)
+  text(180, -0.66, "arid / dense / contracted", adj = c(0.5, 0.5), cex = 0.78, col = "grey25", font = 3)
+  box()
+  u <- par("usr")
+  legend(u[2] + 0.025 * diff(u[1:2]), mean(u[3:4]), yjust = 0.5,
+      c(expression(sqrt(U) * " (anoxia)"), expression(Delta * "log R (U-free)"),
+        "\u2212RHOB (U-free)", "ln(Th/K)"),
+      col = c("#b2182b", "#d95f02", "#2166ac", "#7570b3"),
+      lwd = c(2.1, 1.75, 1.75, 1.5), lty = c(1, 2, 1, 1),
+      bty = "n", cex = 0.76, xpd = NA, seg.len = 1.45, y.intersp = 1.12)
+
+  # C3: Electrofacies (F1-F5) stacked proportion bars in 30-deg phase bins
+  bins30 <- seq(0, 360, 30)
+  par(mar = c(0.32, 4.8, 0.18, rmar))
+  plot(NA, xlim = c(0, 360), ylim = c(0, 1), xaxs = "i", yaxs = "i", xaxt = "n", yaxt = "n", xlab = "", ylab = "Facies")
+  axis(2, at = c(0, 0.5, 1), labels = c("0", "0.5", "1"))
+  M_fac <- FI_main$fs_u[, ord_bar] / 100
+  cumf <- t(apply(M_fac, 1, cumsum))
+  lof <- cbind(0, cumf[, -6])
+  for (k in 1:6) {
+    rect(bins30[-13], lof[, k], bins30[-1], cumf[, k], col = fcols[ord_bar[k]], border = "white", lwd = 0.35)
+  }
+  box()
+  u <- par("usr")
+  legend(u[2] + 0.025 * diff(u[1:2]), u[4] + 0.06,
+      rev(fnm_s),
+      fill = rev(fcols), border = "grey40", bty = "n", cex = 0.69, xpd = NA, y.intersp = 0.85)
+
+  # C4: 4th-order uranium-free ln ILD systems tracts stacked proportion bars in 30-deg phase bins
+  par(mar = c(3.2, 4.8, 0.28, rmar))
+  plot(NA, xlim = c(0, 360), ylim = c(0, 1), xaxs = "i", yaxs = "i", xaxt = "n", yaxt = "n", xlab = "", ylab = "Tracts")
+  axis(2, at = c(0, 0.5, 1), labels = c("0", "0.5", "1"))
+  axis(1, at = seq(0, 360, 90), labels = c("0\u00b0 (max)", "90\u00b0 (fall)", "180\u00b0 (min)", "270\u00b0 (rise)", "360\u00b0 (max)"))
+  mtext("405-kyr eccentricity phase (0\u00b0 = anoxia/eccentricity max; forward in time)", side = 1, line = 1.95)
+  M_tr <- FI_main$tr_u / 100
+  cumt <- t(apply(M_tr, 1, cumsum))
+  lot <- cbind(0, cumt[, -4])
+  for (k in 1:4) {
+    rect(bins30[-13], lot[, k], bins30[-1], cumt[, k], col = stc[k], border = "white", lwd = 0.35)
+  }
+  box()
+  u <- par("usr")
+  legend(u[2] + 0.025 * diff(u[1:2]), u[4] + 0.04,
+      rev(names(stc)),
+      fill = rev(stc), border = "grey40", bty = "n", cex = 0.69, xpd = NA, y.intersp = 0.90)
+})
+
+# Fig. 9 (file Fig09_events): The two event intervals on the same time scale (>3191 m harmonised + electrofacies Panel H) ####
+make_figure("Fig09_events", 234, function() {
   ivs <- list(c(0, b_t[["Orcadia"]]), c(t_kac, max(URAN_time[, 1])))
   wd <- c(diff(ivs[[1]]), diff(ivs[[2]]))
-  rows <- c(0.55, 0.85, 0.85, 0.96, 0.92, 0.92, 1.05)
+  rows <- c(0.50, 0.76, 0.76, 0.86, 0.82, 0.82, 0.92, 0.98)
   layout(matrix(seq_len(2 * length(rows)), ncol = 2), widths = wd / sum(wd), heights = rows)
-  par(oma = c(2.8, 4.6, 3.2, 11.4))
+  par(oma = c(2.7, 4.6, 3.1, 13.2))
+  # Panel H: 40-kyr Gaussian moving electrofacies shares (sd 40 / sqrt(12) kyr, as in SI Fig. 15 C) & sample column
+  D_ev <- FI_main$D[order(FI_main$D$t), ]
+  dt_ev <- pmin(c(diff(D_ev$t) / 2, 0.8), 4)
+  fcols_ev <- fac_col
+  ord_ev <- c(6, 5, 4, 3, 2, 1)
+  fnm_ev <- rev(fac_lab_compact)
+  tw_ev <- FI_main$tw_grid
+  F_ev <- FI_main$F_time
+  F_ev_cum <- matrix(0, nrow(F_ev), 7)
+  for (j in 1:6) {
+    F_ev_cum[, j + 1] <- F_ev_cum[, j] + F_ev[, ord_ev[j]]
+  }
   u_rng <- c(0, 10.6)
   map_f <- function(v, flim) u_rng[1] + (v - flim[1]) / diff(flim) * diff(u_rng)
   right_f_axis <- function(flim, tks, col_ax = "grey20") {
@@ -1254,7 +1656,8 @@ make_figure("Fig09_events", 232, function() {
       mtext(title, side = 3, adj = 0, line = 0.18, at = x_off, font = 2, cex = 0.96)
     }
   }
-  ttl <- c("Eday Group\n(Taghanic Crisis: Eday Marl)", "Ka\u010d\u00e1k Event\n(lower Orcadia interval, <3138 m)")
+  ttl1 <- c("Eday Group", "Stage 1: basal/anoxic Orcadia")
+  ttl2 <- c("(Taghanic Crisis interval)", "(>3191 m; AFB / Ka\u010d\u00e1k horizon)")
   yl_d <- c(-2.1, 2.3)
   yl_e <- c(-1.05, 1.15)
   yl_f <- c(-1.35, 1.45)
@@ -1262,7 +1665,7 @@ make_figure("Fig09_events", 232, function() {
     lim <- ivs[[ci]]
     first <- ci == 1
     pnl <- function(yl, lab, L, title, xaxt = "n", yat = NULL) {
-      par(mar = c(0.3, if (first) { 0 } else { 0.55 }, 1.15, if (first) { 0.55 } else { 0 }))
+      par(mar = c(0.3, if (first) { 0 } else { 0.75 }, 1.15, if (first) { 0.75 } else { 0 }))
       plot(NA, xlim = lim, ylim = yl, xaxs = "i", xaxt = xaxt,
           yaxt = if (first && is.null(yat)) { "s" } else { "n" }, xlab = "", ylab = "")
       if (first && !is.null(yat)) {
@@ -1278,10 +1681,11 @@ make_figure("Fig09_events", 232, function() {
       }
       box()
     }
-    par(mar = c(0.3, if (first) { 0 } else { 0.55 }, 0.35, if (first) { 0.55 } else { 0 }))
+    par(mar = c(0.3, if (first) { 0 } else { 0.75 }, 0.35, if (first) { 0.75 } else { 0 }))
     strat_panel(b_t, lim, labels = first)
     u <- par("usr")
-    ctext(mean(lim), u[4] + 0.42 * diff(u[3:4]), ttl[ci], font = 2, cex = 0.98)
+    ctext(mean(lim), u[4] + 0.56 * diff(u[3:4]), ttl1[ci], font = 2, cex = 0.98)
+    text(mean(lim),  u[4] + 0.22 * diff(u[3:4]), ttl2[ci], font = 2, cex = 0.92, xpd = NA)
     if (first) {
       mtext("A", side = 3, adj = 0, line = 0.18, font = 2, cex = 1.1)
     }
@@ -1337,7 +1741,7 @@ make_figure("Fig09_events", 232, function() {
           c("grey55", cc[["e100"]], "black", cc[["e405"]]), lwds = c(0.85, 1.0, 1.0, 1.8))
     }
     # G: Share of wavelet power (legend outside right, clear of AFB red line)
-    pnl(c(0, 100), "Share of wavelet power (%)", "G", "Share of wavelet power", xaxt = "s", yat = seq(0, 100, 20))
+    pnl(c(0, 100), "Wavelet share (%)", "G", "Share of wavelet power", xaxt = "n", yat = c(0, 50, 100))
     sel <- pd_ts$time >= lim[1] & pd_ts$time <= lim[2]
     tt <- pd_ts$time[sel]
     for (j in seq_along(pd_cls)) {
@@ -1350,18 +1754,42 @@ make_figure("Fig09_events", 232, function() {
       side_leg8(pd_lab_short, cols = NULL, fills = pd_col, dx_in = 0.12)
     }
     box()
+    # H: Electrofacies in time (40-kyr Gaussian moving share above the sample-by-sample column)
+    pnl(c(-24, 100), "Facies (%)", "H", "Electrofacies", xaxt = "n", yat = c(0, 50, 100))
+    if (first) {
+      axis(1, at = c(0, 500, 1000, 1500))
+    } else {
+      axis(1, at = 3000, labels = FALSE)
+      axis(1, at = c(3500, 4000, 4500, 5000))
+    }
+    sel_f <- tw_ev >= lim[1] & tw_ev <= lim[2] & complete.cases(F_ev_cum)
+    tf <- tw_ev[sel_f]
+    for (j in 1:6) {
+      polygon(c(tf, rev(tf)), c(F_ev_cum[sel_f, j], rev(F_ev_cum[sel_f, j + 1])),
+          col = fcols_ev[ord_ev[j]], border = NA)
+    }
+    ok_ev <- D_ev$t >= lim[1] & D_ev$t <= lim[2] & !is.na(D_ev$fac_all)
+    rect(D_ev$t[ok_ev] - dt_ev[ok_ev], -22, D_ev$t[ok_ev] + dt_ev[ok_ev], -3,
+        col = fcols_ev[D_ev$fac_all[ok_ev]], border = NA)
+    abline(h = -1.5, col = "white", lwd = 1.8); abline(h = -1.5, col = "grey35", lwd = 0.7)
+    abline(v = b_t[c("flag", "sst", "Orcadia")], lty = 3, col = "white", lwd = 0.9)
+    if (!first) {
+      abline(v = b_t[["AFB"]], col = afb_col, lwd = 1.2)
+      side_leg8(fnm_ev, cols = NULL, fills = fcols_ev[ord_ev], dx_in = 0.12)
+    }
+    box()
   }
   mtext("Time (kyr; floating, 0 = top of the record)", side = 1, line = 1.8, outer = TRUE)
 })
 
-# Supplementary Fig. 11: illustrative Earth-Moon comparison ####
-make_figure("FigS11_earthmoon_illustrative", 92, function() {
+# Supplementary Fig. 18: illustrative Earth-Moon comparison ####
+make_figure("FigS18_earthmoon_illustrative", 92, function() {
   layout(matrix(c(1, 2, 3, 4, 4, 4), 2, byrow = TRUE), heights = c(1, 0.22))
   par(oma = c(0, 0, 0, 0))
   ages <- seq(0, 560, by = 2)
   A <- WaverideR::astrogeo22(ages)
   c22 <- pc$set == "cyclo22"
-  tid <- grepl("tidal", pc$set) | grepl("tidal", pc$observable)
+  tid <- grepl("rhythmite|tidal", pc$set) | grepl("tidal", pc$observable)
   pcl <- ifelse(c22, "#2a78d6", ifelse(tid, "#e69f00", "#b2182b"))
   pph <- ifelse(c22, 16, ifelse(tid, 15, 17))
   b <- emk["both", ]
@@ -1390,7 +1818,7 @@ make_figure("FigS11_earthmoon_illustrative", 92, function() {
   cur(A$lod_h, A$lod_min_h, A$lod_max_h, pc$lod_h, pc$lod_sd, function(k) em_state(k)$lod_solar_h,
       "Length of solar day (h)", "B")
   cur(1296 / A$p_arcsec, 1296 / A$p_max_arcsec, 1296 / A$p_min_arcsec, kk, ksd, identity,
-      "Precession constant k (kyr)", "C")
+      expression("Axial precession period P"[k] * " (kyr)"), "C")
   par(mar = c(0, 0, 0, 0))
   plot.new()
   legend("center", c("AstroGeo22 (Farhat et al. 2022) and range", "12/13-1 in 19.5\u201323.5 kyr window (illustrative)",

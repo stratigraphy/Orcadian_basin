@@ -51,7 +51,7 @@ run1 <- function(id, cps, URAN, URAN_alt, U_cons, tops_d) {
   age <- function(z) {
     approx(cp[, 1], cp[, 2], z, rule = 2)$y
   }
-  r <- tryCatch(WaverideR::test_tuned(ut, plot = FALSE, verbose = FALSE, n_surr = 0, constraints = NULL),
+  r <- tryCatch(WaverideR::test_tuned(ut, plot = FALSE, verbose = FALSE, n_surr = 20, constraints = NULL),
       error = function(e) {
         NULL
       })

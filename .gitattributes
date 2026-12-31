@@ -1,2 +1,15 @@
 # Auto detect text files and perform LF normalization
 * text=auto
+*.R text eol=lf
+*.md text eol=lf
+*.csv text eol=lf
+*.svg text eol=lf
+*.json text eol=lf
+*.cff text eol=lf
+*.ps1 text eol=crlf
+*.png binary
+*.pdf binary
+*.tif binary
+*.rds binary
+*.RData binary
+*.gpkg binary

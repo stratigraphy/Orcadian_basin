@@ -3,7 +3,7 @@
 # Inputs: data/neighbour_wells/S1_logs.csv and data/neighbour_wells/marshall2019_table2_picks_ss.csv (tops of
 # Marshall et al. 2019, m subsea). When a folder with the NDR LAS files is given (layout as in the Devonian_wells
 # database: <folder>/<well>/LAS_joined/<file>.las), S1_logs.csv is rebuilt from the LAS files first.
-# Output: figures/FigS01_correlation_AFB (PDF, 600-dpi PNG and TIFF), portrait 180 x 235 mm (near full A4 page, depth on x-axis).
+# Output: figures/FigS01_correlation_AFB (PNG, editable SVG and PDF; optional LZW TIFF), portrait 180 x 240 mm.
 
 source(file.path("R", "00_setup.R"))
 source(file.path("R", "figure_helpers.R"))
@@ -51,9 +51,16 @@ if (length(args) >= 1) {
   # Deviation surveys of the two deviated wells (MD -> TVD subsea, m)
   p72 <- read.table(text = grep("^D", readLines(file.path(las_dir, "12_18-1", "documents", "deviation_checkshot",
       "12_18-_1_wdd_WDD_FILE_1690274.p72")), value = TRUE))
-  dv <- read.csv(file.path(data_dir, "well_11-25-2", "dev_11-25-2.csv"))
-  dv <- suppressWarnings(data.frame(md = as.numeric(dv$MD), ss = as.numeric(dv$TVDSS)))
-  dev <- list(`12/18-1` = data.frame(md = p72$V2 * 0.3048, ss = p72$V10 * 0.3048), `11/25-2` = dv[complete.cases(dv), ])
+  dev_csv <- file.path(data_dir, "well_11-25-2", "dev_11-25-2.csv")
+  if (file.exists(dev_csv)) {
+    dv <- read.csv(dev_csv)
+    dv <- suppressWarnings(data.frame(md = as.numeric(dv$MD), ss = as.numeric(dv$TVDSS)))
+    dv <- dv[complete.cases(dv), ]
+  } else {
+    warning("Deviation survey ", dev_csv, " not found; using vertical TVDSS = MD - KB for 11/25-2 ST1.")
+    dv <- NULL
+  }
+  dev <- list(`12/18-1` = data.frame(md = p72$V2 * 0.3048, ss = p72$V10 * 0.3048), `11/25-2` = dv)
   out <- vector("list", length(wells))
   for (i in seq_along(wells)) {
     w <- wells[i]
@@ -100,7 +107,7 @@ make_figure("FigS01_correlation_AFB", 240, function() {
   # Reserve outer margins (oma) for left well names + GR (API) y-axis label, right U (ppm)
   # y-axis label, and bottom shared x-axis + legend so all 12 well panels have identical height.
   layout(matrix(seq_len(n), ncol = 1), heights = rep(1, n))
-  par(oma = c(9.2, 6.8, 1.4, 4.6), cex = 1)
+  par(oma = c(9.2, 7.7, 1.4, 4.6), cex = 1)
   ties <- vector("list", n)
   for (i in seq_len(n)) {
     w <- wells[i]
@@ -136,8 +143,9 @@ make_figure("FigS01_correlation_AFB", 240, function() {
     )
     box(lwd = 0.55)
 
-    # Left margin: well name (and 'no U log' note where absent; km distances omitted)
-    mtext(w, side = 2, line = 1.9, at = if (has_u) 105 else 132, font = 2, cex = 0.86, las = 1, adj = 1)
+    # Left margin: well name (use canonical '11/25-2 ST1' display label; 'no U log' note where absent)
+    w_disp <- if (w == "11/25-2") "11/25-2 ST1" else w
+    mtext(w_disp, side = 2, line = 1.9, at = if (has_u) 105 else 132, font = 2, cex = 0.86, las = 1, adj = 1)
     if (!has_u) {
       mtext("no U log", side = 2, line = 1.9, at = 58, cex = 0.74, col = "grey45", las = 1, adj = 1)
     }
@@ -170,8 +178,8 @@ make_figure("FigS01_correlation_AFB", 240, function() {
     }
   }
 
-  # Outer vertical y-axis titles on BOTH sides (left = Gamma ray, right = Uranium)
-  mtext("Gamma ray, GR (API, square-root scale)", side = 2, outer = TRUE, line = 5.4, cex = 0.92, las = 0)
+  # Outer vertical y-axis titles on BOTH sides (left = Gamma-ray, right = Uranium)
+  mtext("Gamma-ray, GR (API, square-root scale)", side = 2, outer = TRUE, line = 6.3, cex = 0.92, las = 0)
   mtext("Uranium, U (ppm, square-root scale)", side = 4, outer = TRUE, line = 2.6, cex = 0.92, las = 0, col = "#d7191c")
 
   # Overlay full-device canvas for inter-well tie lines and bottom legend

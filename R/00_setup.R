@@ -1,5 +1,5 @@
 # Shared settings for all scripts: folders, input file names, package checks and the LAS reader ####
-# Every script is run from the repository root, e.g. Rscript R/08_figures_main.R
+# Every script is run from the repository root, e.g. Rscript R/run_all_figures.R --editable
 
 if (!file.exists(file.path("R", "00_setup.R"))) {
   stop("Run the scripts from the repository root (the folder that holds README.md and R/).")
@@ -7,10 +7,11 @@ if (!file.exists(file.path("R", "00_setup.R"))) {
 root_dir  <- normalizePath(".", winslash = "/")
 data_dir  <- file.path(root_dir, "data")
 raw_dir   <- file.path(data_dir, "raw")
+gis_dir   <- file.path(data_dir, "gis")
+art_dir   <- file.path(data_dir, "artwork")
 res_dir   <- file.path(root_dir, "results")
-fig_dir   <- file.path(root_dir, "figures")
+fig_dir   <- Sys.getenv("ORCADIAN_FIG_DIR", unset = file.path(root_dir, "figures"))
 large_dir <- file.path(root_dir, "data_large")
-img_dir   <- file.path(root_dir, "images")
 for (d in c(res_dir, fig_dir)) {
   dir.create(d, showWarnings = FALSE, recursive = TRUE)
 }
@@ -19,18 +20,16 @@ for (d in c(res_dir, fig_dir)) {
 las_1213 <- "12_13-_1_jwl_JWL_FILE_1679409.las"
 las_1125 <- "11_25-_2_jwl_JWL_FILE_304169562.las"
 
-# Illustrator artwork of Figs 1 and 8 (not part of the repository; the published figures are in figures/)
-ai_fig1 <- file.path(img_dir, "geological setting.ai")
-ai_fig8 <- file.path(img_dir, "Lake setting insol_2.ai")
-
 # Formation tops of well 12/13-1 (Marshall et al. 2019, table 2; m subsea plus kelly bushing 25.0 m)
 kb_1213 <- 25.0
 tops_1213 <- c(Eday_marl = 2719.4, Eday_flag = 2824.9, Eday_sst = 2902.6, Orcadia = 2946.8, AFB = 3303.4) + kb_1213
 
 # Packages: WaverideR 0.6.0 or later (GitHub: remotes::install_github("stratigraphy/WaverideR")) and astrochron
+has_pkg <- function(pkg) requireNamespace(pkg, quietly = TRUE)
+
 need_pkg <- function(pkg, min_version = NULL) {
   if (!requireNamespace(pkg, quietly = TRUE)) {
-    stop("Package ", pkg, " is missing; see README.md (Software).")
+    stop("Package ", pkg, " is missing; run Rscript R/install_packages.R (see README.md).")
   }
   if (!is.null(min_version) && utils::packageVersion(pkg) < min_version) {
     stop("Package ", pkg, " ", min_version, " or later is needed (installed: ", utils::packageVersion(pkg), ").")
@@ -65,7 +64,7 @@ read_las <- function(file) {
   d
 }
 
-# Square-root uranium of well 12/13-1 on its native 0.1524-m (0.5-ft) depth grid from the top of the record (interpolating only missing samples)
+# Square-root uranium of well 12/13-1 on its native 0.1524-m (0.5-ft) depth grid from the top of the record
 sqrtU_1213 <- function(rec_top = 2744.4) {
   las <- read_las(file.path(raw_dir, las_1213))
   las$URAN[las$URAN < 0] <- 0

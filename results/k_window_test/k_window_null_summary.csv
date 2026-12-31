@@ -1,3 +1,3 @@
-"type","window","n_sim","share_pass","share_pass_lo95","share_pass_hi95","share_with_k_both","share_with_k_lo95","share_with_k_hi95","k_both_median","k_both_lo95","k_both_hi95","sd_both_median","n_best_median","share_n_best_ge_obs","share_within_obs_1sd","obs_k_both","obs_n_best","window_centre"
-"AR1","19.5-23.5 (manuscript)",10000,0.3635,0.3541,0.373,0.967,0.9633,0.9704,20.9,19.15,23.46,0.158,4,0.1803,0.3374,21.27,5,21.5
-"power law","19.5-23.5 (manuscript)",10000,0.2443,0.2359,0.2528,0.5926,0.5829,0.6023,20.9,19.14,23.6,0.1388,3,0.0897,0.1934,21.27,5,21.5
+"type","window","n_sim","share_pass","share_with_k_both","k_both_median","k_both_lo95","k_both_hi95","sd_both_median","n_best_median","share_n_best_ge_obs","share_within_obs_1sd","obs_k_both","obs_n_best","window_centre"
+"AR1","19.5-23.5 (manuscript)",10000,0.4215,0.9969,20.81,19.2,22.81,0.3744,4,0.403,0.339,21.27,5,21.5
+"power law","19.5-23.5 (manuscript)",10000,0.373,0.972,20.78,19.14,23.3,0.1696,4,0.2342,0.2974,21.27,5,21.5

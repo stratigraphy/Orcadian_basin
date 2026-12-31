@@ -4,7 +4,7 @@ data/raw/*.LAS
 # figure-object cache: separate Zenodo data record (see data_large/README.md)
 data_large/*
 !data_large/README.md
-# reruns and bitmap copies that the scripts regenerate
+# reruns and optional TIFF copies that the scripts regenerate
 results/age_model/
 results/well_11-25-2/
 results/age_model_tests/age_model_tests_rerun.rds

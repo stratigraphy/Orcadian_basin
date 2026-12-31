@@ -1,0 +1,14 @@
+"source_group","hierarchy","evidence_type","n_features","total_km"
+"BGS_21CXRM","post_devonian_reactivated","official_offshore_seismic",1,93.4
+"BGS_21CXRM","principal","official_offshore_seismic",17,1083
+"BGS_21CXRM","seismic_secondary","official_offshore_seismic",85,1581.1
+"BGS_DiGMapGB_625","onshore_devonian","official_onshore_mapping",14,246
+"BGS_DiGMapGB_625","onshore_major","official_onshore_mapping",31,824.8
+"BGS_DiGMapGB_625","onshore_minor","official_onshore_mapping",76,683.9
+"Bird2014_Georef","post_devonian_reactivated","georeferenced_seismic_mapping",1,71.6
+"Bird2014_Georef","principal","georeferenced_seismic_mapping",8,352.3
+"Literature","inferred_link","inferred_nearshore_link",1,25.8
+"NSTA_NNS_ESP","principal","official_offshore_seismic",1,124.4
+"NSTA_NNS_ESP","seismic_secondary","official_offshore_seismic",1,13.6
+"NSTA_WoS","seismic_secondary","official_offshore_seismic",7,335.3
+"Utley2023_Georef","onshore_devonian","georeferenced_mbes_mapping",1,16.7
