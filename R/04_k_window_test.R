@@ -1,5 +1,6 @@
 # Is the precession constant k of the tuned square-root uranium record set by the data or by the search window? ####
-# The k of the manuscript (21.27 +/- 0.52 kyr, obliquity + precession) comes from WaverideR::test_tuned: significant
+# The axial precession period P_k (20.80 +/- 0.97 kyr in WaverideR 0.7.0; 21.27 +/- 0.46 kyr in WaverideR 0.6.0,
+# obliquity + precession) comes from WaverideR::test_tuned: significant
 # MTM peaks of the tuned record are assigned to k+s3, k+s6, k+g5, k+g2 and k+g4 within a search window
 # k = 19.5-23.5 kyr, and all consistent assignments in play are combined. This script
 #   1. moves the window (18.5-22.5 and 20.5-24.5 kyr), widens it (17.5-25.5 kyr) and slides a 4-kyr window in steps of
@@ -9,7 +10,7 @@
 #      on time with the same age model (405-kyr ridge), for the same four windows.
 # Run from the repository root: Rscript R/04_k_window_test.R [n_ar1 = 10000] [n_pl = 10000] [cores = 2] [null_windows = manuscript]
 #   null_windows = "manuscript" runs the null test in the 19.5-23.5 kyr window only; "all" runs it in all four windows.
-# Output: results/k_window_test/ (k_window_test.rds and csv tables; Fig. 7 and Supplementary section 5)
+# Output: results/k_window_test/ (k_window_test.rds and csv tables; SI 6 and Supplementary Fig. 17)
 source(file.path("R", "00_setup.R"))
 suppressPackageStartupMessages({
   library(astrochron)

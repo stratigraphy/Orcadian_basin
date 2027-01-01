@@ -1,5 +1,5 @@
 # Same-rate noise calibration of TimeOpt (fit = 2) for square-root uranium of well 12/13-1 ####
-# The record is mapped onto the relative sedimentation-rate
+# The record is evaluated under both a constant sedimentation rate ("const") and the relative sedimentation-rate
 # history of a minimal tuning with only the mean rate free ("minimal"; pseudo-depth with the same thickness). The
 # minimal tuning is independent of the CWT age model: Taner band-pass of 40.5-81 m in depth, maxima = 405-kyr tie
 # points (model H of the age-model tests, results/age_model_tests/alt_age_models_v6.rds, built on the record from
@@ -8,7 +8,7 @@
 # with the lag-1 autocorrelation of the detrended record, or power-law noise with its spectral slope) passed through
 # TimeOpt with identical settings. Same-rate p = (number of noise r2_opt >= record + 1) / (n + 1).
 # Run from the repository root: Rscript R/02_timeopt_noise.R [n_sim = 200] [cores = 2]
-# Output: results/timeopt_noise/calib_shape_<shape>_<noise>.rds (Fig. 4)
+# Output: results/timeopt_noise/calib_shape_<shape>_<noise>.rds (Fig. 5 A, B; SI 3)
 
 source(file.path("R", "00_setup.R"))
 suppressMessages(library(astrochron))

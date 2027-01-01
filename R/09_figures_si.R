@@ -893,13 +893,13 @@ write.csv(tb_am, file.path(tab_dir, "TableS1_age_models.csv"), row.names = FALSE
 tb_bp <- data.frame(
     Interval = c("Eday Marl Fm", "Eday Flagstone Fm", "Lower Eday Sandstone",
         "Stage 2: shoaling upper Orcadia (2972-3191 m)", "Stage 1: basal/anoxic Orcadia (>3191 m)"),
-    `Rate (cm/kyr)` = round(sr_iv, 1),
-    `Prec.` = round(bp_tab[, "prec"], 2),
-    `Obl.` = round(bp_tab[, "obl"], 2),
-    `DYNOT` = round(dyn_tab[, "real"], 2),
-    `Null mean` = round(dyn_tab[, "null"], 2),
-    `>95% null (%)` = round(100 * dyn_tab[, "frac_above"]),
-    `<5% null (%)` = round(100 * dyn_tab[, "frac_below"]),
-    check.names = FALSE, row.names = NULL
+    `Rate (cm/kyr)` = sprintf("%.1f", sr_iv),
+    `Prec.` = sprintf("%.2f", bp_tab[, "prec"]),
+    `Obl.` = sprintf("%.2f", bp_tab[, "obl"]),
+    `DYNOT` = sprintf("%.2f", dyn_tab[, "real"]),
+    `Null mean` = sprintf("%.2f", dyn_tab[, "null"]),
+    `>95% null (%)` = sprintf("%d", round(100 * dyn_tab[, "frac_above"])),
+    `<5% null (%)` = sprintf("%d", round(100 * dyn_tab[, "frac_below"])),
+    check.names = FALSE, row.names = NULL, stringsAsFactors = FALSE
 )
 write.csv(tb_bp, file.path(tab_dir, "TableS2_band_power_dynot.csv"), row.names = FALSE, fileEncoding = "UTF-8")

@@ -48,8 +48,8 @@ Run every script from the repository root, e.g. `Rscript R/run_all_figures.R --e
 | `install_packages.R` | Install CRAN dependencies and `WaverideR >= 0.6.0` | Setup | R library |
 | `run_all_figures.R` | Master runner regenerating all 30 figures (`--editable`, `--only`, `--formats`, `--dpi`) | All 30 figures | `figures/`, `results/si_tables/` |
 | `01_age_model.R` | Final age model: interactive 405-kyr ridge tracking (`track_period` -> `completed_series` -> `noLow` -> `curve2time`) on the depth CWT of square-root uranium | Methods, Fig. 5 | `results/age_model/` |
-| `02_timeopt_noise.R` | Same-rate noise calibration of TimeOpt (rate history of minimal 40.5-81 m Taner tuning; AR(1) and power-law noise) | Fig. 5 A, B; SI 3 | `results/timeopt_noise/` |
-| `03_family_wise_p.R` | Family-wise p of the rate-history calibration (minimum-p method) | Results, SI 3 | `results/timeopt_noise/family_wise_p.csv` |
+| `02_timeopt_noise.R` | Same-rate noise calibration of TimeOpt (constant-rate and minimal 40.5-81 m Taner rate histories; AR(1) and power-law noise) | Fig. 5 A, B; SI 3 | `results/timeopt_noise/` |
+| `03_family_wise_p.R` | Family-wise p of the constant-rate and minimal-tuning TimeOpt calibrations (minimum-p method) | Results, SI 3 | `results/timeopt_noise/family_wise_p.csv` |
 | `04_k_window_test.R` | Axial precession period P_k: window-shift and red-noise null tests | SI 6, Fig. S17 | `results/k_window_test/` |
 | `05_age_model_tests.R` | Astronomical evaluation of the nine candidate age models | SI 4, Table S1 | `results/age_model_tests/` |
 | `06_well_11-25-2.R` | 405-kyr ridge tracking and sensitivity tests in well 11/25-2 ST1 | SI 7, Fig. S19 | `results/well_11-25-2/` |
@@ -78,7 +78,7 @@ Run every script from the repository root, e.g. `Rscript R/run_all_figures.R --e
 
 ### Reproducibility
 
-The precomputed files in `results/` and `data/` are the ones reported in the manuscript (exact session metadata recorded in `SESSION_INFO.txt`). With `data_large/figure_objects.RData` present, `Rscript R/run_all_figures.R --editable` regenerates all 30 figures in PNG, SVG and PDF formats within ~2 minutes. Without `figure_objects.RData`, `08_figures_main.R` rebuilds the cache from the raw NDR LAS files in `data/raw/` (note that the published precession-period evaluation `21.27 +/- 0.46 kyr` in `results/age_model_tests/age_model_tests_full_merged.rds` was computed with `WaverideR 0.6.0`).
+The precomputed files in `results/` and `data/` are the ones reported in the manuscript (exact session metadata recorded in `SESSION_INFO.txt`). With `data_large/figure_objects.RData` present, `Rscript R/run_all_figures.R --editable` regenerates all 30 figures in PNG, SVG and PDF formats within ~2 minutes. Without `figure_objects.RData`, `08_figures_main.R` rebuilds the cache from the raw NDR LAS files in `data/raw/` (the reported precession-period evaluation `20.80 +/- 0.97 kyr` in `results/age_model_tests/age_model_tests_full_merged.rds`, Table S1 and Figs S17-S18 was computed with `WaverideR 0.7.0`, whereas the 20,000-realisation window-shift and red-noise null archive in `results/k_window_test/` was computed with `WaverideR 0.6.0`).
 
 ## Software
 
