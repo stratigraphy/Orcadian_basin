@@ -33,7 +33,7 @@ On Windows PowerShell you can also run `.\generate_all_figures.ps1` (with option
 | Folder | What it holds |
 |---|---|
 | `R/` | All analysis and figure scripts, plus the master runner (`run_all_figures.R`), package installer (`install_packages.R`), shared setup (`00_setup.R`), unified multi-format export helpers (`figure_helpers.R`) and GIS/multi-well provenance scripts (`R/provenance/`). |
-| `data/` | Tracked 405-kyr period curves (`12-13-1_tracked_405_manual.csv` and `well_11-25-2/11-25-2_tracked_405_manual.csv`), final age model of well 12/13-1 (`12-13-1_age_model_final_full.csv`), published precession-period and Earth-Moon constraints (`published_k_constraints.csv`), well 11/25-2 ST1 series (`well_11-25-2/`), neighbouring-well correlation extract (`neighbour_wells/`), multi-well electrofacies summary (`basin_electrofacies_summary.csv`), open GIS layers (`data/gis/Orcadian_Basin_Devonian_GIS.gpkg` + `modern_coast_385Ma.json`), and base lake-model vector artwork (`data/artwork/Lake_setting_base.svg`). |
+| `data/` | Tracked 405-kyr eccentricity period (m) curves (`12-13-1_tracked_405_manual.csv` and `well_11-25-2/11-25-2_tracked_405_manual.csv`), final age model of well 12/13-1 (`12-13-1_age_model_final_full.csv`), published precession-period and Earth-Moon constraints (`published_k_constraints.csv`), well 11/25-2 ST1 series (`well_11-25-2/`), neighbouring-well correlation extract (`neighbour_wells/`), multi-well electrofacies summary (`basin_electrofacies_summary.csv`), open GIS layers (`data/gis/Orcadian_Basin_Devonian_GIS.gpkg` + `modern_coast_385Ma.json`), and base lake-model vector artwork (`data/artwork/Lake_setting_base.svg`). |
 | `data/raw/` | Place for the wireline-log LAS files from the NSTA National Data Repository (not redistributed; see `data/raw/README.md`). |
 | `data_large/` | Place for `figure_objects.RData` from the companion Zenodo data record (see `data_large/README.md`). |
 | `results/` | Precomputed outputs used by the figures: TimeOpt noise calibrations and family-wise p (`timeopt_noise/`), precession-period window and null tests (`k_window_test/`), age-model tests and alternative age models (`age_model_tests/`), red-noise wavelet simulations (`wavelet_rednoise_sqrtU.rds`) and Supplementary Tables 1-2 (`si_tables/`). |
@@ -47,12 +47,12 @@ Run every script from the repository root, e.g. `Rscript R/run_all_figures.R --e
 |---|---|---|---|
 | `install_packages.R` | Install CRAN dependencies and `WaverideR >= 0.6.0` | Setup | R library |
 | `run_all_figures.R` | Master runner regenerating all 30 figures (`--editable`, `--only`, `--formats`, `--dpi`) | All 30 figures | `figures/`, `results/si_tables/` |
-| `01_age_model.R` | Final age model: interactive 405-kyr ridge tracking (`track_period` -> `completed_series` -> `noLow` -> `curve2time`) on the depth CWT of square-root uranium | Methods, Fig. 5 | `results/age_model/` |
+| `01_age_model.R` | Final age model: interactive tracking of the 405-kyr eccentricity period (m) in the depth CWT (`track_period` -> `completed_series` -> `noLow` -> `curve2time`) of square-root uranium | Methods, Fig. 5 | `results/age_model/` |
 | `02_timeopt_noise.R` | Same-rate noise calibration of TimeOpt (constant-rate and minimal 40.5-81 m Taner rate histories; AR(1) and power-law noise) | Fig. 5 A, B; SI 3 | `results/timeopt_noise/` |
 | `03_family_wise_p.R` | Family-wise p of the constant-rate and minimal-tuning TimeOpt calibrations (minimum-p method) | Results, SI 3 | `results/timeopt_noise/family_wise_p.csv` |
 | `04_k_window_test.R` | Axial precession period P_k: window-shift and red-noise null tests | SI 6, Fig. S17 | `results/k_window_test/` |
 | `05_age_model_tests.R` | Astronomical evaluation of the nine candidate age models | SI 4, Table S1 | `results/age_model_tests/` |
-| `06_well_11-25-2.R` | 405-kyr ridge tracking and sensitivity tests in well 11/25-2 ST1 | SI 7, Fig. S19 | `results/well_11-25-2/` |
+| `06_well_11-25-2.R` | Tracking the 405-kyr eccentricity period (m) in the depth CWT and sensitivity tests in well 11/25-2 ST1 | SI 7, Fig. S19 | `results/well_11-25-2/` |
 | `08_figures_main.R` | Main Figs 2-7 and 9; Supplementary Figs 7-10, 17 and 18; rebuilds `figure_objects.RData` when absent | Figs 2-7, 9; Figs S7-S10, S17-S18 | `figures/` |
 | `09_figures_si.R` | Supplementary Figs 2-6, 11-16 and 19; exports `TableS1_age_models.csv` and `TableS2_band_power_dynot.csv` | Figs S2-S6, S11-S16, S19; Tables S1-S2 | `figures/`, `results/si_tables/` |
 | `10_figure_s1_wells.R` | Supplementary Fig. 1: 12-well Inner Moray Firth correlation hung on the Achanarras fish bed | Fig. S1 | `figures/` |
