@@ -101,5 +101,7 @@ calib <- function(shape, null_type) {
   invisible(res)
 }
 
+calib("const", "ar1")
+calib("const", "pl")
 calib("minimal", "ar1")
 calib("minimal", "pl")

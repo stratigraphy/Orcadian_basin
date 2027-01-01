@@ -173,15 +173,16 @@
 <rect x='44.16' y='244.04' width='345.49' height='9.57' style='stroke-width: 0.38; stroke: #333333; fill: #FFFFFF;' />
 <rect x='44.16' y='244.04' width='121.80' height='9.57' style='stroke-width: 0.38; stroke: #333333; fill: #4D4D4D;' />
 <text x='105.06' y='251.69' text-anchor='middle' style='font-size: 8.00px;fill: #FFFFFF; font-family: "Arial";'>Taghanic Crisis</text>
-<rect x='356.99' y='244.04' width='32.66' height='9.57' style='stroke-width: 0.38; stroke: #333333; fill: #4D4D4D;' />
-<text x='373.32' y='251.69' text-anchor='middle' style='font-size: 8.00px;fill: #FFFFFF; font-family: "Arial";'>Kačák</text>
+<rect x='347.34' y='244.04' width='19.28' height='9.57' style='stroke-width: 0.38; stroke: #333333; fill: #4D4D4D;' />
+<text x='356.99' y='251.01' text-anchor='middle' style='font-size: 6.10px;fill: #FFFFFF; font-family: "Arial";'>Kačák</text>
 <rect x='44.16' y='232.88' width='312.83' height='9.57' style='stroke-width: 0.38; stroke: #333333; fill: #F1E185;' />
 <text x='200.57' y='240.53' text-anchor='middle' style='font-size: 8.00px; font-family: "Arial";'>Givetian</text>
 <rect x='356.99' y='232.88' width='32.66' height='9.57' style='stroke-width: 0.38; stroke: #333333; fill: #F1D576;' />
 <text x='373.32' y='240.53' text-anchor='middle' style='font-size: 8.00px; font-family: "Arial";'>Eifelian</text>
 </g>
 <g clip-path='url(#cpNDQuMTZ8Mzg5LjY1fDIyNy41NnwyNjQuNzg=)'>
-<line x1='356.99' y1='264.78' x2='356.99' y2='232.88' style='stroke-width: 1.20; stroke: #D7191C;' />
+<line x1='356.99' y1='264.78' x2='356.99' y2='253.61' style='stroke-width: 1.20; stroke: #D7191C;' />
+<line x1='356.99' y1='244.04' x2='356.99' y2='232.88' style='stroke-width: 1.20; stroke: #D7191C;' />
 </g>
 <g clip-path='url(#cpMC4wMHw0OTMuMjN8MC4wMHw2NzQuNjU=)'>
 <text x='356.99' y='231.16' text-anchor='middle' style='font-size: 8.00px; font-weight: bold;fill: #D7191C; font-family: "Arial";'>AFB</text>

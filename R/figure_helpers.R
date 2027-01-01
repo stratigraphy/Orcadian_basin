@@ -272,8 +272,11 @@ strip_boxes <- function(x0, x1, y0, y1, labs, cols, txt, short = labs) {
     if (strwidth(gsub("\u010d", "c", lb)) > 0.92 * w) {
       lb <- short[i]
     }
-    if (strwidth(gsub("\u010d", "c", lb)) <= 0.95 * w) {
+    sw <- strwidth(gsub("\u010d", "c", lb))
+    if (sw <= 0.95 * w) {
       ctext((a0 + a1) / 2, (y0 + y1) / 2, lb, col = txt[i])
+    } else if (sw > 0 && 0.88 * w / sw >= 0.68) {
+      ctext((a0 + a1) / 2, (y0 + y1) / 2, lb, col = txt[i], cex = 0.88 * w / sw)
     }
   }
 }
@@ -283,14 +286,20 @@ strat_panel <- function(b, xlim, labels = TRUE, afb = TRUE) {
   ys <- c(0, 0.9, 1.05, 1.95, 2.1, 3)
   fu <- strat_units(b)
   strip_boxes(fu$top, fu$base, ys[1], ys[2], fu$name, fu$col, fu$txt, fu$short)
+  # Centre the Kačák Event bar around AFB (~400 kyr / ~36 m, mid-range of marine 200-500 kyr)
+  khw <- if (diff(range(b)) < 1000) 18 else 200
+  k0 <- max(min(b), b[["AFB"]] - khw)
+  k1 <- min(max(b), b[["AFB"]] + khw)
   rect(xlim[1], ys[3], xlim[2], ys[4], col = "white", border = "grey20", lwd = 0.5, xpd = NA)
-  strip_boxes(c(b[["top"]], b[["AFB"]]), c(b[["Orcadia"]], b[["base"]]), ys[3], ys[4],
+  strip_boxes(c(b[["top"]], k0), c(b[["Orcadia"]], k1), ys[3], ys[4],
       c("Taghanic Crisis", "Ka\u010d\u00e1k Event"), c("grey30", "grey30"), c("white", "white"),
       c("Taghanic", "Ka\u010d\u00e1k"))
   strip_boxes(c(b[["top"]], b[["AFB"]]), c(b[["AFB"]], b[["base"]]), ys[5], ys[6], c("Givetian", "Eifelian"),
       stage_col, c("black", "black"), c("Giv.", "Eif."))
   if (afb && b[["AFB"]] >= min(xlim) && b[["AFB"]] <= max(xlim)) {
-    segments(b[["AFB"]], ys[1], b[["AFB"]], ys[6], col = afb_col, lwd = 1.6)
+    # Break red line across the Event row so white "Kačák" text remains unobstructed
+    segments(b[["AFB"]], ys[1], b[["AFB"]], ys[3], col = afb_col, lwd = 1.6)
+    segments(b[["AFB"]], ys[4], b[["AFB"]], ys[6], col = afb_col, lwd = 1.6)
     text(b[["AFB"]], ys[6], "AFB", col = afb_col, adj = c(0.5, -0.3), font = 2, xpd = NA)
   }
   if (labels) {
@@ -511,16 +520,20 @@ strat_panel4 <- function(b, xlim, x_s12, labels = TRUE, afb = TRUE, lab_cex = 0.
   # Row 2: Formation
   fu <- strat_units(b)
   draw_row(fu$top, fu$base, ys[3], ys[4], fu$name, fu$col, fu$txt, fu$short, cx = box_cex, fnt = 2)
-  # Row 3: Enclosed Event box (Taghanic Crisis spans full Eday Group!)
+  # Row 3: Enclosed Event box (Taghanic Crisis spans full Eday Group; Kačák Event centred on AFB, ~400 kyr / ~34 m)
+  khw <- if (diff(range(b)) < 1000) 17 else 200
+  k0 <- max(min(b), b[["AFB"]] - khw)
+  k1 <- min(max(b), b[["AFB"]] + khw)
   rect(xlim[1], ys[5], xlim[2], ys[6], col = "white", border = "grey20", lwd = 0.5, xpd = NA)
-  draw_row(c(b[["top"]], b[["AFB"]]), c(b[["Orcadia"]], b[["base"]]), ys[5], ys[6],
+  draw_row(c(b[["top"]], k0), c(b[["Orcadia"]], k1), ys[5], ys[6],
       c("Taghanic Crisis", "Ka\u010d\u00e1k Event"), c("grey30", "grey30"), c("white", "white"),
       c("Taghanic", "Ka\u010d\u00e1k"), cx = box_cex, fnt = 2)
   # Row 4 (top): Stage
   draw_row(c(b[["top"]], b[["AFB"]]), c(b[["AFB"]], b[["base"]]), ys[7], ys[8],
       c("Givetian", "Eifelian"), stage_col, c("black", "black"), c("Giv.", "Eif."), cx = box_cex, fnt = 2)
   if (afb && b[["AFB"]] >= min(xlim) && b[["AFB"]] <= max(xlim)) {
-    segments(b[["AFB"]], ys[1], b[["AFB"]], ys[8], col = afb_col, lwd = 1.6)
+    segments(b[["AFB"]], ys[1], b[["AFB"]], ys[5], col = afb_col, lwd = 1.6)
+    segments(b[["AFB"]], ys[6], b[["AFB"]], ys[8], col = afb_col, lwd = 1.6)
     text(b[["AFB"]], ys[8], "AFB", col = afb_col, adj = c(0.5, -0.28), font = 2, cex = box_cex * 1.04, xpd = NA)
   }
   if (labels) {
@@ -555,7 +568,9 @@ build_petro_df <- function(L, las_2, raw_dir, las_1213) {
   }
   D$lnILD <- log(pmax(D$ILD, 0.1))
   D$lnThK <- log(pmax(D$Th / D$K, 1e-4))
-  D$bit_in <- ifelse(D$z <= 3109.6, 12.25, 8.5)
+  # Composite well log (Ultramar Exploration Ltd): 9 5/8" casing shoe at 10,051 ft (3063.5 m);
+  # 12 1/4" hole 4997-10,092 ft (1523.1-3076.0 m); 8 1/2" hole 10,092-11,150 ft (3076.0-3398.5 m).
+  D$bit_in <- ifelse(D$z <= 3076.04, 12.25, 8.5)
   D$wash <- ((D$CALI - D$bit_in) > 1.5) | (abs(D$DRHO) > 0.05)
   idx01 <- function(v) {
     q <- quantile(v, c(0.02, 0.98), na.rm = TRUE)
@@ -611,7 +626,8 @@ build_facies_inpefa_obj <- function(D, am, z_s12 = 3191.0) {
   # from misclassifying low-U tight resistive/evaporite beds as anoxic shale: 0 low-U leaks, min U = 6.65 ppm in F6)
   SC_raw <- X_all %*% pc_g$rotation[, 1:3]
   set.seed(42)
-  mod_g <- Mclust(SC_raw[ok_g, ], G = 6, modelNames = "EEE", verbose = FALSE)
+  hcp_g <- hc(SC_raw[ok_g, ], modelName = "VVV")
+  mod_g <- Mclust(SC_raw[ok_g, ], G = 6, modelNames = "EEE", initialization = list(hcPairs = hcp_g), verbose = FALSE)
   G <- mod_g$G
   sg <- D[ok_g, ]
   med_raw <- sapply(1:G, function(g) {
@@ -831,11 +847,13 @@ build_facies_inpefa_obj <- function(D, am, z_s12 = 3191.0) {
   sf4_in <- sf4[sf4$t >= 250 & sf4$t <= max(t1) - 250, ]
   sf_ph_u4 <- t(sapply(c("SB", "T", "MFS"), function(s) cmean_ray(ph_u4(sf4_in$t[sf4_in$s == s]))))
   in_tr <- t2_bt >= 250 & t2_bt <= max(t1) - 250 & !is.na(tr4_ild$st)
+  in_tr_e <- t2_bt >= 500 & t2_bt <= max(t1) - 500 & !is.na(tr4_ild$st)
   st_fac <- factor(tr4_ild$st[in_tr], levels = c("FSST", "LST", "TST", "HST"))
+  st_fac_e <- factor(tr4_ild$st[in_tr_e], levels = c("FSST", "LST", "TST", "HST"))
   tr_u <- 100 * prop.table(table(cut(ph_u4(t2_bt[in_tr]), bins30, include.lowest = TRUE), st_fac), 1)
-  tr_e <- 100 * prop.table(table(cut(ph_em(t2_bt[in_tr]), bins30, include.lowest = TRUE), st_fac), 1)
+  tr_e <- 100 * prop.table(table(cut(ph_em(t2_bt[in_tr_e]), bins30, include.lowest = TRUE), st_fac_e), 1)
   cv_tr_u <- calc_cv_vec(st_fac, t2_bt[in_tr], ph_u4)
-  cv_tr_e <- calc_cv_vec(st_fac, t2_bt[in_tr], ph_em)
+  cv_tr_e <- calc_cv_vec(st_fac_e, t2_bt[in_tr_e], ph_em)
 
   # 3rd-order & 5th-order hierarchies (for SI Fig. S15) on the exact same uranium-free composite
   lp3_bt <- rev(v_wb_asc - mean(v_wb_asc) - ml_hp(t2_asc, v_wb_asc, 800))

@@ -48,8 +48,8 @@
 <rect x='44.16' y='30.25' width='324.27' height='9.76' style='stroke-width: 0.38; stroke: #333333; fill: #FFFFFF;' />
 <rect x='44.16' y='30.25' width='95.27' height='9.76' style='stroke-width: 0.38; stroke: #333333; fill: #4D4D4D;' />
 <text x='91.80' y='38.00' text-anchor='middle' style='font-size: 8.00px;fill: #FFFFFF; font-family: "Arial";'>Taghanic Crisis</text>
-<rect x='325.65' y='30.25' width='42.78' height='9.76' style='stroke-width: 0.38; stroke: #333333; fill: #4D4D4D;' />
-<text x='347.04' y='38.00' text-anchor='middle' style='font-size: 8.00px;fill: #FFFFFF; font-family: "Arial";'>Kačák</text>
+<rect x='313.55' y='30.25' width='24.20' height='9.76' style='stroke-width: 0.38; stroke: #333333; fill: #4D4D4D;' />
+<text x='325.65' y='38.00' text-anchor='middle' style='font-size: 8.00px;fill: #FFFFFF; font-family: "Arial";'>Kačák</text>
 <rect x='44.16' y='18.86' width='281.49' height='9.76' style='stroke-width: 0.38; stroke: #333333; fill: #F1E185;' />
 <text x='184.90' y='26.61' text-anchor='middle' style='font-size: 8.00px; font-family: "Arial";'>Givetian</text>
 <rect x='325.65' y='18.86' width='42.78' height='9.76' style='stroke-width: 0.38; stroke: #333333; fill: #F1D576;' />
@@ -61,7 +61,8 @@
   </clipPath>
 </defs>
 <g clip-path='url(#cpNDQuMTZ8MzY4LjQzfDEzLjQ0fDUxLjQx)'>
-<line x1='325.65' y1='51.41' x2='325.65' y2='18.86' style='stroke-width: 1.20; stroke: #D7191C;' />
+<line x1='325.65' y1='51.41' x2='325.65' y2='40.02' style='stroke-width: 1.20; stroke: #D7191C;' />
+<line x1='325.65' y1='30.25' x2='325.65' y2='18.86' style='stroke-width: 1.20; stroke: #D7191C;' />
 </g>
 <g clip-path='url(#cpMC4wMHw0OTMuMjN8MC4wMHw1MTAuMjQ=)'>
 <text x='325.65' y='17.14' text-anchor='middle' style='font-size: 8.00px; font-weight: bold;fill: #D7191C; font-family: "Arial";'>AFB</text>

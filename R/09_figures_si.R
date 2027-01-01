@@ -199,7 +199,8 @@ tn_si_ml <- function(x, lo, hi, roll = 10^10, xmax = 1/50)
   q_si(taner(x, flow = 1/hi, fhigh = 1/lo, roll = roll, xmax = xmax, addmean = FALSE, genplot = FALSE, verbose = FALSE))
 t1_s6 <- seq(0, floor(max(D_si$t)), by = 1); ord_s6 <- order(D_si$t)
 u_t1_s6   <- cbind(t1_s6, approx(D_si$t[ord_s6], D_si$U[ord_s6], t1_s6, rule = 2)$y)
-dlr_t1_s6 <- cbind(t1_s6, approx(D_si$t[ord_s6], D_si$dlr_dt[ord_s6], t1_s6, rule = 2)$y)
+ok_dlr_s6 <- !D_si$wash & is.finite(D_si$dlr_dt)
+dlr_t1_s6 <- cbind(t1_s6, approx(D_si$t[ok_dlr_s6], D_si$dlr_dt[ok_dlr_s6], t1_s6, rule = 2)$y)
 f4_u_s6   <- tn_si_ml(u_t1_s6, 305, 505)[, 2];   f4_u_s6   <- f4_u_s6 / sd(f4_u_s6)
 f4_dlr_s6 <- tn_si_ml(dlr_t1_s6, 305, 505)[, 2]; f4_dlr_s6 <- f4_dlr_s6 / sd(f4_dlr_s6)
 
@@ -349,7 +350,7 @@ make_si_figure("FigS12_lag1_dynot", 8.8, function() {
   # Dedicated header + outside legend strip for Panel B
   par(mar = c(0.05, 4.6, 0.35, 3.2)); plot.new()
   text(0, 0.35, "B", font = 2, cex = 1.18, adj = c(0, 0.5), col = ink)
-  legend("right", c("tuned U", "depth-noise null"),
+  legend("right", c("tuned \u221aU", "depth-noise null"),
       col = c(ink, "grey55"), lwd = 1.6, bty = "n", horiz = TRUE, cex = 0.88)
 
   par(mar = c(0.45, 4.6, 0.1, 3.2))
@@ -781,7 +782,7 @@ make_si_figure("FigS16_inpefa_hierarchy", 9.3, function() {
   bg_text(b_t[["AFB"]] - 42, 9.05, "AFB", cex = 0.74, col = "#8b0000", adj = c(1, 0.5), font = 2,
           bg = adjustcolor("white", 0.90), pad_x = 0.4, pad_y = 0.25)
 
-  ylabs_e <- c("INPEFA\n(U-free\ncomp.)", "Systems\ntracts", "3rd order\n(>405 kyr)",
+  ylabs_e <- c("INPEFA\n(U-free\ncomp.)", "Lacustrine\ntracts", "3rd order\n(>405 kyr)",
                "4th order\n(405 kyr)", "5th order\n(~100 kyr)", "405-kyr \u221aU", "~100-kyr \u221aU")
   yat_e   <- c(7.75, 5.50, 4.35, 3.25, 2.15, 1.15, 0.40)
   for (ii in seq_along(yat_e)) {
@@ -792,15 +793,15 @@ make_si_figure("FigS16_inpefa_hierarchy", 9.3, function() {
   # Outside legend for Panel B
   par(mar = c(0.05, 0.2, 0.05, 0.2)); plot.new()
   legend("center",
-         c("FSST", "LST", "TST", "HST",
-           "SB", "T (transg.)", "MFS", "Drying / regressive",
-           "Deepening / transg.", "405-kyr \u221aU", "~100-kyr \u221aU", "AFB"),
+         c("FSST (drying)", "LST (arid)", "TST (transg.)", "HST (wet)",
+           "SB (drying onset)", "T (transg.)", "MFS (highstand)", "Drying limb",
+           "Deepening limb", "405-kyr \u221aU", "~100-kyr \u221aU", "AFB"),
          col = c(stc["FSST"], stc["LST"], stc["TST"], stc["HST"],
                  sfc["SB"], sfc["T"], sfc["MFS"], "#e8a33d",
                  "#5b8fc7", "#2a78d6", "#d95f02", "#8b0000"),
          lwd = c(7, 7, 7, 7, 1.7, 1.6, 1.7, 7, 7, 1.9, 1.5, 1.7),
          lty = c(1, 1, 1, 1, 1, 2, 3, 1, 1, 1, 1, 2),
-         bty = "n", ncol = 4, cex = 0.82, x.intersp = 0.75)
+         bty = "n", ncol = 4, cex = 0.78, x.intersp = 0.60)
 }, w = 7.4)
 
 # Precompute well 11/25-2 ST1 405-kyr filters once outside draw() for SI Fig. 19 ####

@@ -170,7 +170,9 @@ if (file.exists(fig_cache)) {
   unit_lab <- c("Eday Marl", "Eday Flag.", "Eday Sst.", "upper Orcadia", "lower Orcadia")
   lg$unit <- cut(lg$z, c(-Inf, tops_d[c("Eday_flag", "Eday_sst", "Orcadia", "AFB")], Inf), labels = unit_lab,
       right = FALSE)
-  rhob_ok <- abs(lg$DRHO) <= 0.1 & lg$CALI <= 14
+  # Unified washout mask matching composite log (12.25-in hole <= 3076.04 m / 10,092 ft; 8.5-in below)
+  lg_bit <- ifelse(lg$z <= 3076.04, 12.25, 8.5)
+  rhob_ok <- ((lg$CALI - lg_bit) <= 1.5) & (abs(lg$DRHO) <= 0.05)
   L <- data.frame(z = lg$z, unit = lg$unit, GR = clip(lg$GR), CGR = clip(lg$CGR), Th = clip(lg$THOR), K = clip(lg$POTA),
       Uppm = clip(lg$URAN), RHOB = fill(ifelse(rhob_ok, lg$RHOB, NA), lg$z), NPHI = fill(lg$NPHI, lg$z) / 100,
       DT = fill(lg$DT, lg$z), PEF = clip(lg$PEF), Uraw = lg$URAN, Thraw = lg$THOR)
@@ -256,25 +258,10 @@ if (file.exists(fig_cache)) {
   }
   lit_win <- c(3100, 4700)
 
-  # Lag-1 and DYNOT (parallelised across CPU cores for fast deterministic execution)
+  # Lag-1 and DYNOT on primary sqrt(U) series with 100 AR(1) null realisations (parallelised)
   nc <- max(1L, min(8L, parallel::detectCores() - 1L))
-  mk_raw <- function(v) {
-    x <- cbind(las_2$DEPT * 0.3048, v)
-    x <- x[x[, 1] >= rec_top_d, ]
-    linterp(na.omit(x), genplot = FALSE, verbose = FALSE)
-  }
-  URAN_1 <- mk_raw(las_2$URAN)
-  URAN_1_time <- tune_t(URAN_1)
-  lg_fn <- function(x) linterp(lag_1(data = x, n_sim = 100, run_multicore = (nc > 1L), n_simulations = 100,
-      win_max = 300, win_min = 10, verbose = FALSE), start = 0, dt = 1,
-      genplot = FALSE, verbose = FALSE)
-  lg_safe <- function(x) {
-    res <- tryCatch(
-        lag_1(data = x, n_sim = 100, run_multicore = FALSE, win_max = 300, win_min = 10, verbose = FALSE),
-        error = function(e) stop(e)
-    )
-    linterp(res, start = 0, dt = 1, genplot = FALSE, verbose = FALSE)
-  }
+  URAN_1 <- URAN
+  URAN_1_time <- URAN_time_am
   set.seed(2026)
   dt95 <- as.numeric(quantile(diff(URAN_1_time[, 1]), 0.95))
   tp_dev <- c(405.7, 130.7, 123.9, 98.9, 94.9, 30.6, 19.8, 18.9, 16.4)
@@ -285,7 +272,7 @@ if (file.exists(fig_cache)) {
     tune_t(nd)
   }
   null_time <- make_null()
-  n_null <- 10
+  n_null <- 100L
   null_list <- vector("list", n_null)
   null_list[[1]] <- null_time
   for (k in 2:n_null) {
@@ -388,7 +375,8 @@ if (file.exists(fig_cache)) {
     i <- is.finite(v)
     approx(ml$z[i], v[i], ml$z, rule = 2)$y
   }
-  m_ok <- abs(ml$DRHO) <= 0.1 & ml$CALI <= 14
+  ml_bit <- ifelse(ml$z <= 3076.04, 12.25, 8.5)
+  m_ok <- ((ml$CALI - ml_bit) <= 1.5) & (abs(ml$DRHO) <= 0.05)
   mU <- pmax(mfill(mclip(ml$URAN)), 0)
   mTh <- mfill(mclip(ml$THOR))
   mK <- pmax(mfill(mclip(ml$POTA)), 0.01)
@@ -1232,16 +1220,17 @@ make_figure("FigS09_cwt_accessory", 226, function() {
 
 t_pet <- seq(0, floor(max(D_pet$t)), by = 1.5)
 ord_pet <- order(D_pet$t)
-mk_pet_ts <- function(v) {
-  y <- approx(D_pet$t[ord_pet], v[ord_pet], t_pet, rule = 2)$y
+mk_pet_ts <- function(v, gauge = TRUE) {
+  sel <- if (gauge) (!D_pet$wash & is.finite(v)) else is.finite(v)
+  y <- approx(D_pet$t[sel], v[sel], t_pet, rule = 2)$y
   cbind(t_pet, (y - mean(y, na.rm = TRUE)) / sd(y, na.rm = TRUE))
 }
 pet_list <- list(
-    list(x = mk_pet_ts(D_pet$dlr_dt),  name = expression(bold("Passey " * Delta * "log R (U-free organic)"))),
-    list(x = mk_pet_ts(D_pet$RHOB_dt), name = "Bulk density, RHOB (detrended)"),
-    list(x = mk_pet_ts(D_pet$DT_dt),   name = "Sonic transit time, DT (detrended)"),
-    list(x = mk_pet_ts(D_pet$PEF),     name = "Photoelectric factor, PEF"),
-    list(x = mk_pet_ts(D_pet$CGR),     name = "Computed gamma-ray, CGR (U-free)"))
+    list(x = mk_pet_ts(D_pet$dlr_dt, TRUE),   name = expression(bold("Passey " * Delta * "log R (U-free, gauge-hole)"))),
+    list(x = mk_pet_ts(D_pet$RHOB_dt, TRUE),  name = "Bulk density, RHOB (gauge-hole, detrended)"),
+    list(x = mk_pet_ts(D_pet$DT_dt, TRUE),    name = "Sonic transit time, DT (gauge-hole, detrended)"),
+    list(x = mk_pet_ts(D_pet$PEF, TRUE),      name = "Photoelectric factor, PEF (gauge-hole)"),
+    list(x = mk_pet_ts(D_pet$CGR, FALSE),     name = "Computed gamma-ray, CGR (U-free)"))
 pet_wt <- vector("list", length(pet_list))
 for (.i_pet in seq_along(pet_list)) {
   pet_wt[.i_pet] <- list(analyze_wavelet(pet_list[[.i_pet]]$x, lowerPeriod = 4, upperPeriod = 4096, omega_nr = 10,
@@ -1522,9 +1511,9 @@ make_figure("Fig07_phase_synthesis", 224, function() {
   par(mar = c(0, 0.2, 0.05, 0.2)); plot.new()
   legend("center",
       c("INPEFA (U-free comp.)", "405-kyr env. (~100-kyr)", expression("405-kyr " * sqrt(U)),
-        "drying (SB to T)", "SB"),
+        "drying (SB to T)", "SB (drying onset)"),
       col = c("grey10", "#2166ac", "#b2182b", adjustcolor("#f3d77a", 0.85), sfc["SB"]),
-      lwd = c(2.0, 1.50, 1.40, 7, 1.2), lty = c(1, 1, 2, 1, 1), horiz = TRUE, bty = "n", cex = 0.78, seg.len = 1.25, xpd = NA)
+      lwd = c(2.0, 1.50, 1.40, 7, 1.2), lty = c(1, 1, 2, 1, 1), horiz = TRUE, bty = "n", cex = 0.74, seg.len = 1.15, xpd = NA)
 
   # Rows 6-9: Panel C - 4 vertically locked tracks on one 405-kyr eccentricity phase axis (0 -> 360 deg forward in time)
   ph <- 0:360
@@ -1550,8 +1539,8 @@ make_figure("Fig07_phase_synthesis", 224, function() {
       at = grconvertX(par("fig")[1] + 0.028, "ndc", "user"))
   u <- par("usr")
   legend(u[2] + 0.025 * diff(u[1:2]), mean(u[3:4]), yjust = 0.5,
-      c("SB", "T", "MFS (highstand)"),
-      col = sfc[c("SB", "T", "MFS")], lwd = 1.7, lty = c(1, 2, 3), bty = "n", cex = 0.75, xpd = NA, seg.len = 1.45)
+      c("SB (drying onset)", "T (transg. turn)", "MFS (highstand)"),
+      col = sfc[c("SB", "T", "MFS")], lwd = 1.7, lty = c(1, 2, 3), bty = "n", cex = 0.73, xpd = NA, seg.len = 1.35)
 
   # C2: Clean ribbon-free, dot-free circular-mean multi-log water-balance curves
   par(mar = c(0.22, 4.8, 0.18, rmar))
@@ -1607,7 +1596,7 @@ make_figure("Fig07_phase_synthesis", 224, function() {
   box()
   u <- par("usr")
   legend(u[2] + 0.025 * diff(u[1:2]), u[4] + 0.04,
-      rev(names(stc)),
+      c("HST (wet)", "TST (transg.)", "LST (arid)", "FSST (drying)"),
       fill = rev(stc), border = "grey40", bty = "n", cex = 0.69, xpd = NA, y.intersp = 0.90)
 })
 
