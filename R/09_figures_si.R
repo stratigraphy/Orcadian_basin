@@ -448,8 +448,8 @@ make_si_figure("FigS14_stage_regimes_power", 9.0, function() {
     fmt_m <- if (sp$v == "RHOB_dt") "%.3f" else if (sp$v == "dlr_dt" || sp$v == "Uppm") "%.2f" else "%.1f"
     mtext(sprintf("%s vs %s", sprintf(fmt_m, m1), sprintf(fmt_m, m3)), side = 3, line = 0.20, cex = 0.78, col = ink)
     if (j == 1) {
-      mtext("A   Stage 1 (anoxic Orcadia) vs Stage 3b (Eday Flagstone), washout-screened",
-            side = 3, adj = 0, line = 1.45, font = 2, cex = 0.88, col = ink, xpd = NA)
+      mtext("A   Stage 1 (anoxic Orcadia) vs Stage 3b (Eday Flagstone), excluding washouts",
+            side = 3, adj = 0, line = 1.45, font = 2, cex = 0.86, col = ink, xpd = NA)
     }
   }
   par(mar = c(0, 0.2, 0, 0.2)); plot.new()

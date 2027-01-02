@@ -678,7 +678,7 @@ make_figure("Fig04_pca_facies", 222, function() {
       inset = c(0.015, 0.01), cex = 0.78, pt.cex = 1.25, title = sprintf("PC3 loading (%.1f%%)", ve[3]), title.cex = 0.78)
   plab("A")
 
-  # Panel B: F1-F6 electrofacies clusters in PC1-PC2 space (washout-screened)
+  # Panel B: F1-F6 electrofacies clusters in PC1-PC2 space (excluding washouts)
   par(mar = c(3.2, 3.6, 1.5, 10.6))
   idx_g <- which(ok_g)
   o_pt <- idx_g[order(D$fac[idx_g])]
@@ -1226,10 +1226,10 @@ mk_pet_ts <- function(v, gauge = TRUE) {
   cbind(t_pet, (y - mean(y, na.rm = TRUE)) / sd(y, na.rm = TRUE))
 }
 pet_list <- list(
-    list(x = mk_pet_ts(D_pet$dlr_dt, TRUE),   name = expression(bold("Passey " * Delta * "log R (U-free, washout-screened)"))),
-    list(x = mk_pet_ts(D_pet$RHOB_dt, TRUE),  name = "Bulk density, RHOB (washout-screened, detrended)"),
-    list(x = mk_pet_ts(D_pet$DT_dt, TRUE),    name = "Sonic transit time, DT (washout-screened, detrended)"),
-    list(x = mk_pet_ts(D_pet$PEF, TRUE),      name = "Photoelectric factor, PEF (washout-screened)"),
+    list(x = mk_pet_ts(D_pet$dlr_dt, TRUE),   name = expression(bold("Passey " * Delta * "log R (U-free, excluding washouts)"))),
+    list(x = mk_pet_ts(D_pet$RHOB_dt, TRUE),  name = "Bulk density, RHOB (detrended, excluding washouts)"),
+    list(x = mk_pet_ts(D_pet$DT_dt, TRUE),    name = "Sonic transit time, DT (detrended, excluding washouts)"),
+    list(x = mk_pet_ts(D_pet$PEF, TRUE),      name = "Photoelectric factor, PEF (excluding washouts)"),
     list(x = mk_pet_ts(D_pet$CGR, FALSE),     name = "Computed gamma-ray, CGR (U-free)"))
 pet_wt <- vector("list", length(pet_list))
 for (.i_pet in seq_along(pet_list)) {
@@ -1473,7 +1473,7 @@ make_figure("Fig07_phase_synthesis", 224, function() {
   lines(FI_main$wb405[, 1],  zsc(FI_main$wb405[, 2]),  col = "#2166ac", lwd = 1.75)
   lines(FI_main$u405[, 1],   zsc(FI_main$u405[, 2]),   col = "#b2182b", lwd = 1.95)
   box()
-  plab("A", "405-kyr water-balance proxies (washout-screened)")
+  plab("A", "405-kyr water-balance proxies (excluding washouts)")
 
   # Row 3: Outside legend for Panel A (full width, xpd = NA so never clipped!)
   par(mar = c(0, 0.2, 0, 0.2)); plot.new()

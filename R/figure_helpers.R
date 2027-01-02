@@ -657,12 +657,12 @@ build_facies_inpefa_obj <- function(D, am, z_s12 = 3191.0) {
   D$fac_exp <- as.numeric(pr_all %*% seq_len(G))
   fac_n <- as.integer(table(factor(D$fac[ok_g], levels = seq_len(G))))
 
-  # Multi-log uranium-free water-balance composite (washout-screened standardised mean of dlr_dt, lnILD_dt, -RHOB_dt, lnThK)
+  # Multi-log uranium-free water-balance composite (standardised mean of dlr_dt, lnILD_dt, -RHOB_dt, lnThK excluding washouts)
   g_wb <- !D$wash & !D$ngt_bad
   zg_wb <- function(v) (v - mean(v[g_wb], na.rm = TRUE)) / sd(v[g_wb], na.rm = TRUE)
   D$wb_comp <- rowMeans(cbind(zg_wb(D$dlr_dt), zg_wb(D$lnILD_dt), zg_wb(-D$RHOB_dt), zg_wb(D$lnThK)), na.rm = TRUE)
 
-  # 1-kyr time grid & 405-kyr filters (strict washout-screened interpolation for pad-tool / composite proxies)
+  # 1-kyr time grid & 405-kyr filters (strictly excluding washouts for pad-tool / composite proxies)
   t1 <- seq(0, floor(max(D$t)), by = 1)
   mk1 <- function(v) {
     sel <- is.finite(v)
