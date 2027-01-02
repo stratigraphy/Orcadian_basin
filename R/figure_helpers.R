@@ -572,18 +572,19 @@ build_petro_df <- function(L, las_2, raw_dir, las_1213) {
   # 12 1/4" hole 4997-10,092 ft (1523.1-3076.0 m); 8 1/2" hole 10,092-11,150 ft (3076.0-3398.5 m).
   D$bit_in <- ifelse(D$z <= 3076.04, 12.25, 8.5)
   D$wash <- ((D$CALI - D$bit_in) > 1.5) | (abs(D$DRHO) > 0.05)
+  D$ngt_bad <- if ("ngt_bad" %in% names(D)) D$ngt_bad else (D$z >= 3333.70 & D$z <= 3334.85)
   idx01 <- function(v) {
     q <- quantile(v, c(0.02, 0.98), na.rm = TRUE)
     pmin(pmax((v - q[1]) / diff(q), 0), 1)
   }
   D$Vcl <- apply(cbind(idx01(D$CGR_calc), idx01(D$Th), idx01(D$K),
       idx01(D$NPHI - (2.65 - D$RHOB) / 1.65)), 1, min, na.rm = TRUE)
-  mud <- !D$wash & D$Vcl >= 0.45 & D$Vcl <= 0.75 & is.finite(D$DT) & is.finite(D$lnILD)
+  mud <- !D$wash & !D$ngt_bad & D$Vcl >= 0.45 & D$Vcl <= 0.75 & is.finite(D$DT) & is.finite(D$lnILD)
   for (v in c("DT", "NPHI", "lnILD", "RHOB")) {
     lm_v <- lm(D[[v]][mud] ~ D$z[mud])
     D[[paste0(v, "_dt")]] <- D[[v]] - coef(lm_v)[2] * (D$z - mean(D$z))
   }
-  fine_ok <- !D$wash & D$Vcl >= 0.35 & is.finite(D$ILD) & D$ILD > 0
+  fine_ok <- !D$wash & !D$ngt_bad & D$Vcl >= 0.35 & is.finite(D$ILD) & D$ILD > 0
   comb_d <- log10(D$ILD) - 2.5 * D$RHOB
   lm_d <- lm(comb_d ~ D$z, subset = fine_ok)
   D$dlr_dt <- comb_d - (coef(lm_d)[1] + coef(lm_d)[2] * D$z)
@@ -603,7 +604,7 @@ build_facies_inpefa_obj <- function(D, am, z_s12 = 3191.0) {
   hb_ml <- function(x) q_(hilbert(x, genplot = FALSE, verbose = FALSE))
 
   pca_cols <- c("CGR_calc", "Th", "K", "U", "RHOB_dt", "NPHI_dt", "PEF", "DT_dt", "lnILD_dt")
-  ok_g <- !D$wash & complete.cases(D[, pca_cols])
+  ok_g <- !D$wash & !D$ngt_bad & complete.cases(D[, pca_cols])
   X_all <- scale(D[, pca_cols], center = colMeans(D[ok_g, pca_cols]),
       scale = apply(D[ok_g, pca_cols], 2, sd))
   pc_g <- prcomp(X_all[ok_g, ], center = FALSE, scale. = FALSE)
@@ -626,7 +627,7 @@ build_facies_inpefa_obj <- function(D, am, z_s12 = 3191.0) {
   # from misclassifying low-U tight resistive/evaporite beds as anoxic shale: 0 low-U leaks, min U = 6.65 ppm in F6)
   SC_raw <- X_all %*% pc_g$rotation[, 1:3]
   set.seed(42)
-  hcp_g <- hc(SC_raw[ok_g, ], modelName = "VVV")
+  hcp_g <- hc(SC_raw[ok_g, ], modelName = "EII")
   mod_g <- Mclust(SC_raw[ok_g, ], G = 6, modelNames = "EEE", initialization = list(hcPairs = hcp_g), verbose = FALSE)
   G <- mod_g$G
   sg <- D[ok_g, ]
@@ -656,17 +657,19 @@ build_facies_inpefa_obj <- function(D, am, z_s12 = 3191.0) {
   D$fac_exp <- as.numeric(pr_all %*% seq_len(G))
   fac_n <- as.integer(table(factor(D$fac[ok_g], levels = seq_len(G))))
 
-  # Multi-log uranium-free water-balance composite (gauge-hole standardised mean of dlr_dt, lnILD_dt, -RHOB_dt, lnThK)
-  g_wb <- !D$wash
+  # Multi-log uranium-free water-balance composite (washout-screened standardised mean of dlr_dt, lnILD_dt, -RHOB_dt, lnThK)
+  g_wb <- !D$wash & !D$ngt_bad
   zg_wb <- function(v) (v - mean(v[g_wb], na.rm = TRUE)) / sd(v[g_wb], na.rm = TRUE)
   D$wb_comp <- rowMeans(cbind(zg_wb(D$dlr_dt), zg_wb(D$lnILD_dt), zg_wb(-D$RHOB_dt), zg_wb(D$lnThK)), na.rm = TRUE)
 
-  # 1-kyr time grid & 405-kyr filters (strict gauge-only interpolation for pad-tool / composite proxies)
+  # 1-kyr time grid & 405-kyr filters (strict washout-screened interpolation for pad-tool / composite proxies)
   t1 <- seq(0, floor(max(D$t)), by = 1)
-  ord <- order(D$t)
-  mk1 <- function(v) cbind(t1, approx(D$t[ord], v[ord], t1, rule = 2)$y)
+  mk1 <- function(v) {
+    sel <- is.finite(v)
+    cbind(t1, approx(D$t[sel], v[sel], t1, rule = 2)$y)
+  }
   mk1_g <- function(v) {
-    sel <- !D$wash & is.finite(v)
+    sel <- !D$wash & !D$ngt_bad & is.finite(v)
     cbind(t1, approx(D$t[sel], v[sel], t1, rule = 2)$y)
   }
   u405 <- tn_ml(mk1(D$U), 305, 505)
@@ -803,7 +806,7 @@ build_facies_inpefa_obj <- function(D, am, z_s12 = 3191.0) {
   rels <- seq(0.02, 0.34, by = 0.005)
   mk2_col <- function(col, gauge = TRUE) {
     v <- D[[col]]
-    sel <- if (gauge) (!D$wash & is.finite(v)) else is.finite(v)
+    sel <- if (gauge) (!D$wash & !D$ngt_bad & is.finite(v)) else is.finite(v)
     approx(D$t[sel], v[sel], t2_asc, rule = 2)$y
   }
   scan_specs <- list(

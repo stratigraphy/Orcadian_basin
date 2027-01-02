@@ -154,15 +154,12 @@ if (file.exists(fig_cache)) {
   t405min <- with(list(f = FU$f405), f[which(diff(sign(diff(f[, 2]))) == 2) + 1, 1])
   t405min_sst <- t405min[t405min >= Top_Eday_sst & t405min < Top_Orcadia][1]
 
-  # Log characterisation & cross-plots
+  # Log characterisation & cross-plots (unclipped raw logs; flag only the 1.07-m NGT spectral-deconvolution overflow
+  # at 3333.75-3334.82 m where K reaches 32.8% and Th 135 ppm inside a laminated carbonate/shale bed)
   lg <- las_2
   lg$z <- lg$DEPT * 0.3048
   lg <- lg[lg$z >= min(URAN[, 1]) & lg$z <= max(URAN[, 1]), ]
   lg <- lg[order(-lg$z), ]
-  clip <- function(v) {
-    q <- quantile(v, c(0.005, 0.995), na.rm = TRUE)
-    pmin(pmax(v, q[1]), q[2])
-  }
   fill <- function(v, z) {
     i <- is.finite(v)
     approx(z[i], v[i], z, rule = 2)$y
@@ -173,11 +170,15 @@ if (file.exists(fig_cache)) {
   # Unified washout mask matching composite log (12.25-in hole <= 3076.04 m / 10,092 ft; 8.5-in below)
   lg_bit <- ifelse(lg$z <= 3076.04, 12.25, 8.5)
   rhob_ok <- ((lg$CALI - lg_bit) <= 1.5) & (abs(lg$DRHO) <= 0.05)
-  L <- data.frame(z = lg$z, unit = lg$unit, GR = clip(lg$GR), CGR = clip(lg$CGR), Th = clip(lg$THOR), K = clip(lg$POTA),
-      Uppm = clip(lg$URAN), RHOB = fill(ifelse(rhob_ok, lg$RHOB, NA), lg$z), NPHI = fill(lg$NPHI, lg$z) / 100,
-      DT = fill(lg$DT, lg$z), PEF = clip(lg$PEF), Uraw = lg$URAN, Thraw = lg$THOR)
+  ngt_bad <- lg$z >= 3333.70 & lg$z <= 3334.85
+  na_ngt <- function(v) ifelse(ngt_bad, NA_real_, v)
+  L <- data.frame(z = lg$z, unit = lg$unit, ngt_bad = ngt_bad,
+      GR = na_ngt(lg$GR), CGR = na_ngt(lg$CGR), Th = na_ngt(lg$THOR), K = na_ngt(lg$POTA),
+      Uppm = pmax(na_ngt(lg$URAN), 0), RHOB = fill(ifelse(rhob_ok, lg$RHOB, NA), lg$z),
+      NPHI = fill(lg$NPHI, lg$z) / 100, DT = fill(lg$DT, lg$z), PEF = fill(lg$PEF, lg$z),
+      Uraw = lg$URAN, Thraw = lg$THOR)
   L$U <- sqrt(pmax(L$Uppm, 0))
-  L$ThK <- log(L$Th / L$K)
+  L$ThK <- log(pmax(L$Th, 1e-4) / pmax(L$K, 1e-4))
   L$ThU <- L$Th / pmax(L$Uppm, 0.05)
   L$Uauth <- L$Uppm - L$Th / 3
   L$Uauth_raw <- L$Uraw - L$Thraw / 3
@@ -188,12 +189,13 @@ if (file.exists(fig_cache)) {
   L$rhomaa <- (L$RHOB - phi) / (1 - phi)
   L$Umaa <- (L$PEF * rho_e - phi * 0.398) / (1 - phi)
   L$t <- approx(am[, 1], am[, 4], L$z, rule = 2)$y
-  rs <- function(a, b) cor(a, b, method = "spearman")
+  rs <- function(a, b) cor(a, b, method = "spearman", use = "complete.obs")
   xp <- list(gr = c(U = rs(L$GR, L$Uppm), K = rs(L$GR, L$K), Th = rs(L$GR, L$Th), CGR = rs(L$GR, L$CGR)),
       cgr_u = rs(L$CGR, L$Uppm), nd_cgr = rs(L$NDsep, L$CGR),
-      illite = mean(L$Th / L$K < 3.5), thk_med = median(L$Th / L$K),
-      aw = c(fixed = mean(L$ThU < 2), mixed = mean(L$ThU >= 2 & L$ThU <= 7), leached = mean(L$ThU > 7)),
-      uauth_pos = mean(L$Uauth > 0), uauth_gt2 = mean(L$Uauth > 2),
+      illite = mean(L$Th / L$K < 3.5, na.rm = TRUE), thk_med = median(L$Th / L$K, na.rm = TRUE),
+      aw = c(fixed = mean(L$ThU < 2, na.rm = TRUE), mixed = mean(L$ThU >= 2 & L$ThU <= 7, na.rm = TRUE),
+          leached = mean(L$ThU > 7, na.rm = TRUE)),
+      uauth_pos = mean(L$Uauth > 0, na.rm = TRUE), uauth_gt2 = mean(L$Uauth > 2, na.rm = TRUE),
       uauth_gt20 = mean(L$Uauth_raw > 20, na.rm = TRUE), uauth_max = max(L$Uauth_raw, na.rm = TRUE),
       anhyd = mean(L$RHOB > 2.9 & L$NPHI < 0.03, na.rm = TRUE), rho_ok = mean(rhob_ok))
 
@@ -367,23 +369,21 @@ if (file.exists(fig_cache)) {
   ml$z <- ml$DEPT * 0.3048
   ml <- ml[ml$z >= min(URAN[, 1]) & ml$z <= max(URAN[, 1]), ]
   ml <- ml[order(ml$z), ]
-  mclip <- function(v) {
-    q <- quantile(v, c(0.005, 0.995), na.rm = TRUE)
-    pmin(pmax(v, q[1]), q[2])
-  }
   mfill <- function(v) {
     i <- is.finite(v)
     approx(ml$z[i], v[i], ml$z, rule = 2)$y
   }
   ml_bit <- ifelse(ml$z <= 3076.04, 12.25, 8.5)
   m_ok <- ((ml$CALI - ml_bit) <= 1.5) & (abs(ml$DRHO) <= 0.05)
-  mU <- pmax(mfill(mclip(ml$URAN)), 0)
-  mTh <- mfill(mclip(ml$THOR))
-  mK <- pmax(mfill(mclip(ml$POTA)), 0.01)
-  mlogs <- data.frame(sqrtGR = sqrt(mfill(mclip(ml$GR))), CGR = mfill(mclip(ml$CGR)), sqrtU = sqrt(mU), Th = mTh,
+  m_ngt <- ml$z >= 3333.70 & ml$z <= 3334.85
+  mna <- function(v) ifelse(m_ngt, NA_real_, v)
+  mU <- pmax(mfill(mna(ml$URAN)), 0)
+  mTh <- mfill(mna(ml$THOR))
+  mK <- pmax(mfill(mna(ml$POTA)), 0.01)
+  mlogs <- data.frame(sqrtGR = sqrt(pmax(mfill(mna(ml$GR)), 0)), CGR = mfill(mna(ml$CGR)), sqrtU = sqrt(mU), Th = mTh,
       K = mK,
       UTh = mU / pmax(mTh, 0.5), lnThK = log(pmax(mTh, 0.5) / mK), RHOB = mfill(ifelse(m_ok, ml$RHOB, NA)),
-      NPHI = mfill(ml$NPHI), PEF = mfill(mclip(ml$PEF)), DT = mfill(ml$DT), logILD = log10(mfill(mclip(ml$ILD))),
+      NPHI = mfill(ml$NPHI), PEF = mfill(ml$PEF), DT = mfill(ml$DT), logILD = log10(pmax(mfill(ml$ILD), 0.01)),
       SP = mfill(ml$SP))
   mlab <- c(sqrtGR = "sqrt(GR)", CGR = "CGR", sqrtU = "sqrt(U)", Th = "Th", K = "K", UTh = "U/Th", lnThK = "ln(Th/K)",
       RHOB = "RHOB", NPHI = "NPHI", PEF = "PEF", DT = "DT", logILD = "log ILD", SP = "SP")
@@ -632,7 +632,7 @@ make_figure("Fig03_crossplots", 154, function() {
   u <- par("usr")
   bg_text(u[2] - 0.015 * diff(u[1:2]), 0.3, "detrital background", adj = c(1, 0), cex = 0.88)
   bg_text(u[1] + 0.025 * diff(u[1:2]), u[4] - 0.08 * diff(u[3:4]),
-      sprintf("%.0f%% of samples > 0 ppm (clipped at 20 ppm)", 100 * xp$uauth_pos), adj = c(0, 1), cex = 0.88)
+      sprintf("%.0f%% of samples > 0 ppm (y-axis to 20 ppm)", 100 * xp$uauth_pos), adj = c(0, 1), cex = 0.88)
   mtext("D", side = 3, adj = 0, line = 0.35, font = 2, cex = 1.15)
   par(mar = c(0, 0, 0, 0))
   plot.new()
@@ -678,13 +678,13 @@ make_figure("Fig04_pca_facies", 222, function() {
       inset = c(0.015, 0.01), cex = 0.78, pt.cex = 1.25, title = sprintf("PC3 loading (%.1f%%)", ve[3]), title.cex = 0.78)
   plab("A")
 
-  # Panel B: F1-F5 electrofacies clusters in PC1-PC2 space (gauge hole)
+  # Panel B: F1-F6 electrofacies clusters in PC1-PC2 space (washout-screened)
   par(mar = c(3.2, 3.6, 1.5, 10.6))
   idx_g <- which(ok_g)
   o_pt <- idx_g[order(D$fac[idx_g])]
   pt_alpha <- ifelse(D$fac[o_pt] %in% c(1L, 6L), 0.96, 0.80)
   plot(D$PC1[o_pt], D$PC2[o_pt], pch = 19, cex = 0.38, col = mapply(adjustcolor, fcols[D$fac[o_pt]], pt_alpha),
-      xlim = quantile(D$PC1[ok_g], c(0.004, 0.996)), ylim = quantile(D$PC2[ok_g], c(0.004, 0.998)),
+      xlim = range(D$PC1[ok_g]) * c(1.04, 1.04), ylim = range(D$PC2[ok_g]) * c(1.04, 1.04),
       xlab = "PC1 (nine logs)", ylab = "PC2 (nine logs)")
   abline(h = 0, v = 0, col = "grey85", lwd = 0.7)
   u <- par("usr")
@@ -1226,10 +1226,10 @@ mk_pet_ts <- function(v, gauge = TRUE) {
   cbind(t_pet, (y - mean(y, na.rm = TRUE)) / sd(y, na.rm = TRUE))
 }
 pet_list <- list(
-    list(x = mk_pet_ts(D_pet$dlr_dt, TRUE),   name = expression(bold("Passey " * Delta * "log R (U-free, gauge-hole)"))),
-    list(x = mk_pet_ts(D_pet$RHOB_dt, TRUE),  name = "Bulk density, RHOB (gauge-hole, detrended)"),
-    list(x = mk_pet_ts(D_pet$DT_dt, TRUE),    name = "Sonic transit time, DT (gauge-hole, detrended)"),
-    list(x = mk_pet_ts(D_pet$PEF, TRUE),      name = "Photoelectric factor, PEF (gauge-hole)"),
+    list(x = mk_pet_ts(D_pet$dlr_dt, TRUE),   name = expression(bold("Passey " * Delta * "log R (U-free, washout-screened)"))),
+    list(x = mk_pet_ts(D_pet$RHOB_dt, TRUE),  name = "Bulk density, RHOB (washout-screened, detrended)"),
+    list(x = mk_pet_ts(D_pet$DT_dt, TRUE),    name = "Sonic transit time, DT (washout-screened, detrended)"),
+    list(x = mk_pet_ts(D_pet$PEF, TRUE),      name = "Photoelectric factor, PEF (washout-screened)"),
     list(x = mk_pet_ts(D_pet$CGR, FALSE),     name = "Computed gamma-ray, CGR (U-free)"))
 pet_wt <- vector("list", length(pet_list))
 for (.i_pet in seq_along(pet_list)) {
@@ -1473,7 +1473,7 @@ make_figure("Fig07_phase_synthesis", 224, function() {
   lines(FI_main$wb405[, 1],  zsc(FI_main$wb405[, 2]),  col = "#2166ac", lwd = 1.75)
   lines(FI_main$u405[, 1],   zsc(FI_main$u405[, 2]),   col = "#b2182b", lwd = 1.95)
   box()
-  plab("A", "405-kyr water-balance proxies (gauge hole)")
+  plab("A", "405-kyr water-balance proxies (washout-screened)")
 
   # Row 3: Outside legend for Panel A (full width, xpd = NA so never clipped!)
   par(mar = c(0, 0.2, 0, 0.2)); plot.new()

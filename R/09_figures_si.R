@@ -197,9 +197,10 @@ D_si <- build_petro_df(L, las_2, raw_dir, las_1213)
 q_si <- function(...) suppressMessages(suppressWarnings(...))
 tn_si_ml <- function(x, lo, hi, roll = 10^10, xmax = 1/50)
   q_si(taner(x, flow = 1/hi, fhigh = 1/lo, roll = roll, xmax = xmax, addmean = FALSE, genplot = FALSE, verbose = FALSE))
-t1_s6 <- seq(0, floor(max(D_si$t)), by = 1); ord_s6 <- order(D_si$t)
-u_t1_s6   <- cbind(t1_s6, approx(D_si$t[ord_s6], D_si$U[ord_s6], t1_s6, rule = 2)$y)
-ok_dlr_s6 <- !D_si$wash & is.finite(D_si$dlr_dt)
+t1_s6 <- seq(0, floor(max(D_si$t)), by = 1)
+ok_u_s6   <- is.finite(D_si$U)
+u_t1_s6   <- cbind(t1_s6, approx(D_si$t[ok_u_s6], D_si$U[ok_u_s6], t1_s6, rule = 2)$y)
+ok_dlr_s6 <- !D_si$wash & !D_si$ngt_bad & is.finite(D_si$dlr_dt)
 dlr_t1_s6 <- cbind(t1_s6, approx(D_si$t[ok_dlr_s6], D_si$dlr_dt[ok_dlr_s6], t1_s6, rule = 2)$y)
 f4_u_s6   <- tn_si_ml(u_t1_s6, 305, 505)[, 2];   f4_u_s6   <- f4_u_s6 / sd(f4_u_s6)
 f4_dlr_s6 <- tn_si_ml(dlr_t1_s6, 305, 505)[, 2]; f4_dlr_s6 <- f4_dlr_s6 / sd(f4_dlr_s6)
@@ -274,7 +275,7 @@ make_si_figure("FigS06_qc_compaction_dlr", 9.15, function() {
   ids <- sample(which(ok_f))
   plot(D_si$U[ids], D_si$dlr_dt[ids], pch = 16, cex = 0.56,
        col = adjustcolor(hc_col[as.integer(D_si$unit[ids])], 0.78),
-       xlim = c(0, 5.5), ylim = c(-0.3, 1.9),
+       xlim = c(0, 11.5), ylim = c(-0.3, 1.9),
        xlab = "Square-root uranium, \u221aU (\u221appm)", ylab = "Detrended \u0394log R")
   lm_dlr_u <- lm(dlr_dt ~ U, data = D_si[ok_f, ])
   abline(lm_dlr_u, col = "white", lwd = 3.4)
@@ -392,8 +393,8 @@ make_si_figure("FigS12_lag1_dynot", 8.8, function() {
 
 # Precompute 7-log stage-by-stage wavelet power (Morlet omega_0 = 8) once outside draw() for SI Fig. 14 ####
 zfun_si <- function(x) (x - mean(x, na.rm = TRUE)) / sd(x, na.rm = TRUE)
-s1_s14 <- D_si[D_si$z > z_kac & !D_si$wash, ]
-s3_s14 <- D_si[D_si$z > tops_d["Eday_flag"] & D_si$z <= tops_d["Eday_sst"] & !D_si$wash, ]
+s1_s14 <- D_si[D_si$z > z_kac & !D_si$wash & !D_si$ngt_bad, ]
+s3_s14 <- D_si[D_si$z > tops_d["Eday_flag"] & D_si$z <= tops_d["Eday_sst"] & !D_si$wash & !D_si$ngt_bad, ]
 t1_s14 <- seq(0, floor(max(D_si$t)), by = 1)
 bar_logs_s14 <- c("U", "dlr_dt", "K", "CGR", "DT_dt", "RHOB_dt", "PEF")
 stg_t_s14 <- list("Stage 1\n(anoxic Orc.)"    = c(t_kac, max(t1_s14)),
@@ -447,8 +448,8 @@ make_si_figure("FigS14_stage_regimes_power", 9.0, function() {
     fmt_m <- if (sp$v == "RHOB_dt") "%.3f" else if (sp$v == "dlr_dt" || sp$v == "Uppm") "%.2f" else "%.1f"
     mtext(sprintf("%s vs %s", sprintf(fmt_m, m1), sprintf(fmt_m, m3)), side = 3, line = 0.20, cex = 0.78, col = ink)
     if (j == 1) {
-      mtext("A   Stage 1 (anoxic Orcadia) vs Stage 3b (Eday Flagstone) gauge-hole petrophysics",
-            side = 3, adj = 0, line = 1.45, font = 2, cex = 0.94, col = ink, xpd = NA)
+      mtext("A   Stage 1 (anoxic Orcadia) vs Stage 3b (Eday Flagstone), washout-screened",
+            side = 3, adj = 0, line = 1.45, font = 2, cex = 0.88, col = ink, xpd = NA)
     }
   }
   par(mar = c(0, 0.2, 0, 0.2)); plot.new()
@@ -462,14 +463,14 @@ make_si_figure("FigS14_stage_regimes_power", 9.0, function() {
              "DT (sonic)", "RHOB (density)", "PEF (carbonate)")
   draw_full_bars <- function(M, lab, ttl, ymax) {
     par(mar = c(3.2, 4.2, 2.0, 0.8))
-    bp <- barplot(M, beside = TRUE, col = bcols, border = "white", ylim = c(0, ymax),
+    bp <- barplot(M, beside = TRUE, space = c(0.16, 1.3), col = bcols, border = "white", ylim = c(0, ymax),
                   ylab = "Relative power\n(1.0 = well mean)", cex.names = 0.90, cex.axis = 0.90, mgp = c(2.2, 0.85, 0))
     abline(h = 1, lty = 2, col = "grey40", lwd = 1.0)
     rect(mean(c(bp[7, 1], bp[1, 2])), 0.03, mean(c(bp[7, 2], bp[1, 3])), ymax * 0.96,
          border = "#1b7837", lty = 2, lwd = 1.1, col = adjustcolor("#1b7837", 0.06))
     yv <- as.numeric(M) + ymax * 0.036
     yv <- ifelse(abs(yv - 1.0) < ymax * 0.035, 1.0 + ymax * 0.040, yv)
-    text(as.numeric(bp), yv, sprintf("%.2f", as.numeric(M)), cex = 0.60, col = ink)
+    text(as.numeric(bp), yv, sprintf("%.2f", as.numeric(M)), cex = 0.56, col = ink)
     mtext(paste0(lab, "   ", ttl), side = 3, adj = 0, line = 0.35, font = 2, cex = 0.94, col = ink)
   }
   draw_full_bars(P_prec, "B", "Precession-band power (15-23 kyr, Morlet \u03c90 = 8) across raw logs by stage", 3.65)
@@ -486,8 +487,8 @@ fac_lab_si <- fac_lab_full
 
 # Precompute SI Fig. 13 unwrapped phases once outside draw() ####
 D_s13 <- FI_obj$D
-t1_s13 <- seq(0, floor(max(D_s13$t)), by = 1); ord_s13 <- order(D_s13$t)
-mk1_s13 <- function(v) cbind(t1_s13, approx(D_s13$t[ord_s13], v[ord_s13], t1_s13, rule = 2)$y)
+t1_s13 <- seq(0, floor(max(D_s13$t)), by = 1)
+mk1_s13 <- function(v) { sel <- is.finite(v); cbind(t1_s13, approx(D_s13$t[sel], v[sel], t1_s13, rule = 2)$y) }
 u405_s13 <- tn_si_ml(mk1_s13(D_s13$U), 305, 505)
 uprc_s13 <- tn_si_ml(mk1_s13(D_s13$U), 15, 23, roll = 10^6, xmax = 1/10)
 ph_unwrap_s13 <- function(tser, vser) {
@@ -506,7 +507,7 @@ ph2_s13  <- ph_unwrap_s13(uprc_s13[, 1], uprc_s13[, 2])(D_s13$t) %% 360
 # Supplementary Fig. 13: Clean data-bound 30-deg phase stacks (A-B: 405-kyr vs ~20-kyr logs; C: 405-kyr electrofacies per stage) ####
 make_si_figure("FigS13_water_balance_stacks", 9.1, function() {
   D <- D_s13; cyc4 <- cyc4_s13; ph4 <- ph4_s13; ph2 <- ph2_s13; zfun <- zfun_si
-  in_all <- D$t >= 250 & D$t <= max(D$t) - 250 & !D$wash & is.finite(ph4)
+  in_all <- D$t >= 250 & D$t <= max(D$t) - 250 & !D$wash & !D$ngt_bad & is.finite(ph4)
 
   bins <- seq(0, 360, by = 30); mids <- bins[-1] - 15
   g360 <- seq(0, 360, by = 2)
